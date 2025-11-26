@@ -47,6 +47,8 @@ const Home = () => {
 
             <Box sx={{ display: "flex", gap: 2 }}>
                 <Button
+                    component={Link}
+                    to="/products"
                     variant="contained"
                     sx={{
                         bgcolor: "black",

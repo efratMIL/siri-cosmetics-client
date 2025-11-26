@@ -13,16 +13,21 @@ import SingleProduct from "./pages/SingleProduct";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
 
+
 const theme = createTheme({
+    typography: {
+        fontFamily: "Rounded Mplus 1c",
+    },
     palette: {
         primary: {
-            main: '#5c6bc0',
+            main: "#5c6bc0",
         },
         secondary: {
-            main: '#424242',
+            main: "#424242",
         },
     },
 });
+
 
 export default function App() {
     return (
@@ -32,20 +37,18 @@ export default function App() {
                 <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
                     <Header />
 
-                    <Container component="main" maxWidth="lg" sx={{ py: 4, flex: 1 }}>
+                    <Box component="main" sx={{ flex: 1, p: 0 }}>
                         <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/register" element={<Register />} />
-
                             <Route path="/products" element={<Products />} />
                             <Route path="/products/:id" element={<SingleProduct />} />
-
                             <Route path="/profile" element={<Profile />} />
-
                             <Route path="/dashboard" element={<Dashboard />} />
                         </Routes>
-                    </Container>
+                    </Box>
+
 
                     <Footer />
                 </Box>

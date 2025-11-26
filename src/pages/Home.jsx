@@ -1,38 +1,89 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { Box, Typography, Button, Stack } from "@mui/material";
+import { Box, Button, Typography } from "@mui/material";
 
-export default function Home() {
+const Home = () => {
     return (
-        <Box sx={{ textAlign: "center", py: 10 }}>
-            <Typography variant="h3" component="h1" sx={{ fontWeight: "bold", color: "grey.800", mb: 3 }}>
+        <Box
+            sx={{
+                minHeight: "100vh",
+                bgcolor: "#ffe4f3",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+                textAlign: "center",
+                px: 2,
+                fontFamily: "Rounded Mplus 1c",
+            }}
+        >
+            <Typography
+                variant="h3"
+                sx={{
+                    fontWeight: 900,
+                    mb: 3,
+                    fontSize: { xs: "2.2rem", md: "3.3rem" },
+                    background: "linear-gradient(90deg, #ff8abf, #ffb6d9)",
+                    WebkitBackgroundClip: "text",
+                    WebkitTextFillColor: "transparent",
+                    letterSpacing: "1px",
+                    fontFamily: "Rounded Mplus 1c",
+                }}
+            >
                 Welcome to Siri Cosmetics
             </Typography>
 
-            <Typography variant="h6" sx={{ color: "grey.600", mb: 5 }}>
-                Book treatments, shop products, and chat with our AI beauty expert.
+            <Typography
+                variant="h6"
+                sx={{
+                    maxWidth: "600px",
+                    color: "#5a5a5a",
+                    mb: 4,
+                    fontFamily: "Rounded Mplus 1c",
+                }}
+            >
+                Discover premium beauty products, curated with care and crafted to
+                bring out your natural glow.
             </Typography>
 
-            <Stack direction="row" spacing={2} sx={{ justifyContent: "center" }}>
-                <Button 
-                    component={Link} 
-                    to="/register" 
-                    variant="contained" 
-                    size="large"
+            <Box sx={{ display: "flex", gap: 2 }}>
+                <Button
+                    variant="contained"
+                    sx={{
+                        bgcolor: "black",
+                        px: 4,
+                        py: 1.5,
+                        borderRadius: "30px",
+                        fontFamily: "Rounded Mplus 1c",
+                        fontWeight: 600,
+                        textTransform: "none",
+                        ":hover": {
+                            bgcolor: "#333",
+                        },
+                    }}
                 >
-                    Register
+                    Shop Now
                 </Button>
 
-                <Button 
-                    component={Link} 
-                    to="/login" 
-                    variant="contained" 
-                    color="secondary"
-                    size="large"
+                <Button
+                    variant="contained"
+                    sx={{
+                        bgcolor: "black",
+                        px: 4,
+                        py: 1.5,
+                        borderRadius: "30px",
+                        fontFamily: "Rounded Mplus 1c",
+                        fontWeight: 600,
+                        textTransform: "none",
+                        ":hover": {
+                            bgcolor: "#333",
+                        },
+                    }}
                 >
-                    Login
+                    About Us
                 </Button>
-            </Stack>
+            </Box>
         </Box>
     );
-}
+};
+
+export default Home;

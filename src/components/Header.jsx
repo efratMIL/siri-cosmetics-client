@@ -2,13 +2,31 @@ import React from "react";
 import { AppBar, Toolbar, Typography, Container, Box } from "@mui/material";
 
 const Header = () => (
-    <AppBar position="sticky" sx={{ bgcolor: "grey.900" }}>
+    <AppBar
+        position="sticky"
+        elevation={3}
+        sx={{
+            bgcolor: "grey.100",
+            color: "grey.900",
+            py: 1,
+            borderBottom: "1px solid",
+            borderColor: "grey.300",
+        }}
+    >
         <Container maxWidth="lg">
-            <Toolbar>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    <Typography variant="h5" component="h1" sx={{ fontWeight: "bold", color: "primary.light" }}>
-                        שם הפרויקט
+            <Toolbar disableGutters>
+                <Box sx={{ display: "flex", alignItems: "center" }}>
+                    <Typography
+                        variant="h5"
+                        sx={{
+                            fontWeight: 700,
+                            letterSpacing: "1px",
+                            fontFamily: "Rounded Mplus 1c",
+                        }}
+                    >
+                        Siri Cosmetics
                     </Typography>
+
                 </Box>
             </Toolbar>
         </Container>

@@ -39,17 +39,17 @@ export default function App() {
                     <Header />
 
                     <Box component="main" sx={{ flex: 1, p: 0 }}>
-                        <Routes>
-                            <Route path="/" element={<Home />} />
-                            <Route path="/login" element={<Login />} />
-                            <Route path="/register" element={<Register />} />
-                            {/* <CartProvider userId={userId}> */}
+                        <CartProvider>
+                            <Routes>
+                                <Route path="/" element={<Home />} />
+                                <Route path="/login" element={<Login />} />
+                                <Route path="/register" element={<Register />} />
                                 <Route path="/products" element={<Products />} />
                                 <Route path="/products/:id" element={<SingleProduct />} />
-                            {/* </CartProvider> */}
-                            <Route path="/profile" element={<Profile />} />
-                            <Route path="/dashboard" element={<Dashboard />} />
-                        </Routes>
+                                <Route path="/profile" element={<Profile />} />
+                                <Route path="/dashboard" element={<Dashboard />} />
+                            </Routes>
+                        </CartProvider>
                     </Box>
 
 

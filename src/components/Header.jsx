@@ -1,7 +1,7 @@
 import React from "react";
 import { AppBar, Toolbar, Typography, Container, Box, Button } from "@mui/material";
 import { Link } from "react-router-dom";
-import {colors} from "../context/globals";
+import { colors, fonts } from "../context/globals";
 
 const Header = () => (
     <AppBar
@@ -25,7 +25,6 @@ const Header = () => (
                         color: colors.primary,
                         fontWeight: 800,
                         letterSpacing: "1px",
-                        fontFamily: "Nunito, sans-serif",
                     }}
                 >
                     Siri Cosmetics
@@ -43,7 +42,6 @@ const Header = () => (
                         px: 3,
                         py: 1,
                         textTransform: "none",
-                        fontFamily: "'Nunito', sans-serif",
                         fontSize: "1rem",
                         "&:hover": {
                             backgroundColor: colors.hoverOn,

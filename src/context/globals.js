@@ -10,4 +10,9 @@ export const colors = {
   shadow: "#4b293eff"
 };
 
+export const fonts = {
+  primary: "'Nunito', sans-serif",
+  secondary: "'Rounded Mplus 1c', sans-serif",
+};
+
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || `http://localhost:${import.meta.env.VITE_PORT || 8080}`;

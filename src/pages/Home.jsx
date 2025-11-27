@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Button, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
-import { colors } from "../context/globals";
+import { colors, fonts } from "../context/globals";
 
 const Home = () => {
     return (
@@ -15,7 +15,6 @@ const Home = () => {
                 alignItems: "center",
                 textAlign: "center",
                 px: 2,
-                fontFamily: "Rounded Mplus 1c",
             }}
         >
             <Typography
@@ -28,7 +27,6 @@ const Home = () => {
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     letterSpacing: "1px",
-                    fontFamily: "Rounded Mplus 1c",
                 }}
             >
                 Welcome to Siri Cosmetics
@@ -40,7 +38,6 @@ const Home = () => {
                     maxWidth: "600px",
                     color: colors.text,
                     mb: 4,
-                    fontFamily: "Rounded Mplus 1c",
                 }}
             >
                 Discover premium beauty products, curated with care and crafted to
@@ -57,7 +54,6 @@ const Home = () => {
                         px: 4,
                         py: 1.5,
                         borderRadius: "30px",
-                        fontFamily: "Rounded Mplus 1c",
                         fontWeight: 600,
                         textTransform: "none",
                         ":hover": {
@@ -75,7 +71,6 @@ const Home = () => {
                         px: 4,
                         py: 1.5,
                         borderRadius: "30px",
-                        fontFamily: "Rounded Mplus 1c",
                         fontWeight: 600,
                         textTransform: "none",
                         ":hover": {

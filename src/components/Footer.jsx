@@ -6,7 +6,7 @@ const Footer = () => (
     <Box component="footer" sx={{ bgcolor: colors.text, py: 3 }}>
         <Container maxWidth="lg">
             <Typography variant="body2" sx={{ textAlign: "center", color: colors.backgroundSecondary }}>
-                &copy; 2024 פרויקט ספרינט ראשון. כל הזכויות שמורות.
+                &copy; software engineering project - Siri Cosmetics 2026 all rights reserved.
             </Typography>
         </Container>
     </Box>

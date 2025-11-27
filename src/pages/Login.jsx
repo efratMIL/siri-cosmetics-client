@@ -126,6 +126,7 @@ const Login = () => {
                 fontSize: "1rem",
                 borderRadius: "999px",
                 bgcolor: colors.button,
+                color: colors.backgroundSecondary,
                 "&:hover": { bgcolor: colors.hoverOn },
               }}
             >

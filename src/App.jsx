@@ -1,6 +1,7 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Container, Box, CssBaseline, ThemeProvider, createTheme } from "@mui/material";
+import { CartProvider } from "./hooks/useCart";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -42,8 +43,10 @@ export default function App() {
                             <Route path="/" element={<Home />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/register" element={<Register />} />
-                            <Route path="/products" element={<Products />} />
-                            <Route path="/products/:id" element={<SingleProduct />} />
+                            {/* <CartProvider userId={userId}> */}
+                                <Route path="/products" element={<Products />} />
+                                <Route path="/products/:id" element={<SingleProduct />} />
+                            {/* </CartProvider> */}
                             <Route path="/profile" element={<Profile />} />
                             <Route path="/dashboard" element={<Dashboard />} />
                         </Routes>
@@ -53,7 +56,7 @@ export default function App() {
                     <Footer />
                 </Box>
             </BrowserRouter>
-        </ThemeProvider>
+        </ThemeProvider >
     );
 }
 

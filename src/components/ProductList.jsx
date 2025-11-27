@@ -11,6 +11,7 @@ import {
     CircularProgress,
     Alert
 } from "@mui/material";
+import ProductCard from "./ProductCard";
 
 export default function ProductList() {
     const [products, setProducts] = useState([]);
@@ -74,55 +75,7 @@ export default function ProductList() {
                                 ? `http://localhost:8080/images/${product.imageUrl}`
                                 : "https://via.placeholder.com/300x200?text=Cosmetics";
 
-                            return (
-                                <Grid key={product._id} xs={12} sm={6} md={4} lg={3}>
-                                    <Card
-                                        sx={{
-                                            height: "100%",
-                                            borderRadius: 3,
-                                            boxShadow: 3,
-                                            display: "flex",
-                                            flexDirection: "column"
-                                        }}
-                                    >
-                                        <CardMedia
-                                            component="img"
-                                            height="180"
-                                            image={imageSrc}
-                                            alt={product.name}
-                                            sx={{ objectFit: "cover", width: "100%" }}
-                                        />
-
-                                        <CardContent sx={{ flexGrow: 1 }}>
-                                            <Typography variant="h6" fontWeight="bold">
-                                                {product.name}
-                                            </Typography>
-
-                                            <Typography
-                                                variant="body2"
-                                                sx={{ color: "text.secondary", mt: 1, mb: 2 }}
-                                            >
-                                                {product.description}
-                                            </Typography>
-
-                                            <Typography variant="h6" color="primary">
-                                                ₪{product.price.toFixed(2)}
-                                            </Typography>
-                                        </CardContent>
-
-                                        <CardActions sx={{ p: 2 }}>
-                                            <Button
-                                                fullWidth
-                                                variant="contained"
-                                                color="primary"
-                                                sx={{ borderRadius: 2 }}
-                                            >
-                                                הוסף לעגלה
-                                            </Button>
-                                        </CardActions>
-                                    </Card>
-                                </Grid>
-                            );
+                            return (<ProductCard key={product._id} product={product} imageSrc={imageSrc} />);
                         })
                     ) : (
                         <Grid item xs={12}>

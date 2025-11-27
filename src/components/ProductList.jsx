@@ -12,6 +12,7 @@ import {
     Alert
 } from "@mui/material";
 import ProductCard from "./ProductCard";
+import { colors } from "../context/globals";
 
 export default function ProductList() {
     const [products, setProducts] = useState([]);
@@ -49,11 +50,6 @@ export default function ProductList() {
 
     return (
         <Box maxWidth="lg" sx={{ mx: "auto", p: 4 }}>
-            <Box sx={{ mb: 4, borderBottom: "1px solid #ddd", pb: 2 }}>
-                <Typography variant="h4" fontWeight="bold">
-                    מוצרים זמינים
-                </Typography>
-            </Box>
 
             {error && (
                 <Alert severity="error" sx={{ mb: 3 }}>
@@ -84,8 +80,8 @@ export default function ProductList() {
                                     p: 6,
                                     textAlign: "center",
                                     borderRadius: 3,
-                                    border: "1px dashed #bbb",
-                                    backgroundColor: "#fafafa"
+                                    border: "1px dashed " + colors.shadow,
+                                    backgroundColor: colors.backgroundSecondary,
                                 }}
                             >
                                 <Typography variant="h6" color="text.secondary">

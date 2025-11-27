@@ -1,17 +1,18 @@
 import React from "react";
 import { AppBar, Toolbar, Typography, Container, Box, Button } from "@mui/material";
 import { Link } from "react-router-dom";
+import {colors} from "../context/globals";
 
 const Header = () => (
     <AppBar
         position="sticky"
         elevation={3}
         sx={{
-            bgcolor: "grey.100",
-            color: "grey.900",
+            bgcolor: colors.secondary,
+            color: colors.secondary,
             py: 1,
             borderBottom: "1px solid",
-            borderColor: "grey.300",
+            borderColor: colors.shadow,
         }}
     >
         <Container maxWidth="lg">
@@ -21,9 +22,10 @@ const Header = () => (
                 <Typography
                     variant="h5"
                     sx={{
+                        color: colors.primary,
                         fontWeight: 800,
                         letterSpacing: "1px",
-                        fontFamily: "'Nunito', sans-serif",
+                        fontFamily: "Nunito, sans-serif",
                     }}
                 >
                     Siri Cosmetics
@@ -35,8 +37,8 @@ const Header = () => (
                     to="/register"
                     variant="contained"
                     sx={{
-                        backgroundColor: "black",
-                        color: "white",
+                        backgroundColor: colors.button,
+                        color: colors.backgroundSecondary,
                         borderRadius: 4,
                         px: 3,
                         py: 1,
@@ -44,7 +46,7 @@ const Header = () => (
                         fontFamily: "'Nunito', sans-serif",
                         fontSize: "1rem",
                         "&:hover": {
-                            backgroundColor: "#333",
+                            backgroundColor: colors.hoverOn,
                         },
                     }}
                 >

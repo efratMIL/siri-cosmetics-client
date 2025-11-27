@@ -61,7 +61,7 @@ const Login = () => {
     <Box
       sx={{
         minHeight: "100vh",
-        bgcolor: colors.primary,
+        bgcolor: colors.backgroundSecondary,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -125,8 +125,8 @@ const Login = () => {
                 py: 1.2,
                 fontSize: "1rem",
                 borderRadius: "999px",
-                bgcolor: colors.primary,
-                "&:hover": { bgcolor: colors.text },
+                bgcolor: colors.button,
+                "&:hover": { bgcolor: colors.hoverOn },
               }}
             >
               {loading ? "Logging in..." : "Login"}

@@ -14,6 +14,7 @@ import {
 } from "@mui/material";
 import { Add, Remove } from "@mui/icons-material";
 import { useCart } from '../hooks/useCart';
+import { colors } from "../context/globals";
 
 const ProductCard = ({ product, imageSrc }) => {
     const cartContext = useCart();
@@ -38,10 +39,11 @@ const ProductCard = ({ product, imageSrc }) => {
                 sx={{
                     height: "100%",
                     borderRadius: 3,
-                    boxShadow: 3,
+                    boxShadow: "3px " + colors.shadow,
                     display: "flex",
                     flexDirection: "column",
                     position: "relative",
+                    bgcolor: colors.backgroundSecondary,
                 }}
             >
                 <CardMedia
@@ -52,19 +54,19 @@ const ProductCard = ({ product, imageSrc }) => {
                     sx={{ objectFit: "cover", width: "100%" }}
                 />
 
-                <CardContent sx={{ flexGrow: 1 }}>
+                <CardContent sx={{ flexGrow: 1, color: colors.secondary }}>
                     <Typography variant="h6" fontWeight="bold">
                         {product.name}
                     </Typography>
 
                     <Typography
                         variant="body2"
-                        sx={{ color: "text.secondary", mt: 1, mb: 2 }}
+                        sx={{ color: colors.text, mt: 1, mb: 2 }}
                     >
                         {product.description}
                     </Typography>
 
-                    <Typography variant="h6" color="primary">
+                    <Typography variant="h6" color={colors.text}>
                         ₪{product.price.toFixed(2)}
                     </Typography>
                 </CardContent>
@@ -85,9 +87,10 @@ const ProductCard = ({ product, imageSrc }) => {
                         <Button
                             fullWidth
                             variant="contained"
-                            color="primary"
                             sx={{ 
                                 borderRadius: 2,
+                                bgcolor: colors.button,
+                                color: colors.backgroundSecondary
                             }}
                             onClick={() => addItem(product)}
                         >
@@ -101,18 +104,20 @@ const ProductCard = ({ product, imageSrc }) => {
                                 alignItems: "center",
                                 justifyContent: "center",
                                 gap: 1,
-                                backgroundColor: "white",
+                                backgroundColor: colors.button,
+                                color: colors.backgroundSecondary,
                                 padding: 1,
                                 borderRadius: 2,
-                                boxShadow: 2,
+                                boxShadow: "2px " + colors.shadow,
                             }}
                         >
                             <IconButton
-                                color="primary"
+                                color={colors.secondary}
                                 onClick={() => removeItem(product._id)}
                                 sx={{
                                     border: "1px solid",
-                                    borderColor: "primary.main",
+                                    color: colors.backgroundSecondary,
+                                    borderColor: colors.shadow,
                                 }}
                             >
                                 <Remove />
@@ -128,11 +133,12 @@ const ProductCard = ({ product, imageSrc }) => {
                                 {quantity}
                             </Typography>
                             <IconButton
-                                color="primary"
+                                color={colors.secondary}
                                 onClick={() => addItem(product)}
                                 sx={{
                                     border: "1px solid",
-                                    borderColor: "primary.main",
+                                    color: colors.backgroundSecondary,
+                                    borderColor: colors.shadow,
                                 }}
                             >
                                 <Add />

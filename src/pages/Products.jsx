@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from "react";
 import { Box, Typography } from "@mui/material";
 import ProductList from '../components/ProductList';
 import { useCart } from '../hooks/useCart';
+import { colors } from "../context/globals";
 
 export default function Products() {
     const { saveCartToServer } = useCart() || {};
@@ -24,7 +25,7 @@ export default function Products() {
     
     return (
         <Box>
-            <Typography variant="h4" component="h1" sx={{ fontWeight: "bold", mb: 3 }}>
+            <Typography variant="h4" component="h1" sx={{ fontWeight: "bold", mb: 3, color: colors.secondary}}>
                 Products
             </Typography>
             <ProductList />

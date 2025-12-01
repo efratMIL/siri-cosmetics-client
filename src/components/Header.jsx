@@ -1,7 +1,9 @@
 import React from "react";
-import { AppBar, Toolbar, Typography, Container, Box, Button } from "@mui/material";
+import { AppBar, Toolbar, Typography, Container, Box, Button, IconButton, Badge } from "@mui/material";
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import { Link } from "react-router-dom";
 import { colors, fonts } from "../context/globals";
+import { useCart } from '../hooks/useCart';
 
 const Header = () => (
     <AppBar
@@ -20,11 +22,14 @@ const Header = () => (
                 
                 {/* Logo / Title */}
                 <Typography
+                    component={Link}
+                    to="/"
                     variant="h5"
                     sx={{
                         color: colors.primary,
                         fontWeight: 800,
                         letterSpacing: "1px",
+                        textDecoration: 'none',
                     }}
                 >
                     Siri Cosmetics
@@ -51,9 +56,27 @@ const Header = () => (
                     Sign up
                 </Button>
 
+                {/* Cart button linking to checkout */}
+                <Box sx={{ ml: 2 }}>
+                    <CartButton />
+                </Box>
+
             </Toolbar>
         </Container>
     </AppBar>
 );
 
 export default Header;
+
+function CartButton() {
+    const cartContext = useCart();
+    const totalQty = cartContext?.cart?.items?.reduce((s, it) => s + (it.quantity || 0), 0) || 0;
+
+    return (
+        <IconButton component={Link} to="/checkout" sx={{ color: colors.backgroundSecondary }}>
+            <Badge badgeContent={totalQty} color="warning">
+                <ShoppingCartIcon />
+            </Badge>
+        </IconButton>
+    );
+}

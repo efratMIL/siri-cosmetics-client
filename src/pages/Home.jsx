@@ -51,6 +51,7 @@ const Home = () => {
                     variant="contained"
                     sx={{
                         bgcolor: colors.button,
+                        color: colors.backgroundSecondary,
                         px: 4,
                         py: 1.5,
                         borderRadius: "30px",
@@ -68,6 +69,7 @@ const Home = () => {
                     variant="contained"
                     sx={{
                         bgcolor: colors.button,
+                        color: colors.backgroundSecondary,
                         px: 4,
                         py: 1.5,
                         borderRadius: "30px",

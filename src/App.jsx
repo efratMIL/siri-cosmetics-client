@@ -14,6 +14,7 @@ import Products from "./pages/Products";
 import SingleProduct from "./pages/SingleProduct";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
+import Payment from "./pages/Payment";
 
 
 const theme = createTheme({
@@ -53,6 +54,7 @@ export default function App() {
                                 <Route path="/register" element={<Register />} />
                                 <Route path="/products" element={<Products />} />
                                 <Route path="/products/:id" element={<SingleProduct />} />
+                                <Route path="/checkout" element={<Payment />} />
                                 <Route path="/profile" element={<Profile />} />
                                 <Route path="/dashboard" element={<Dashboard />} />
                             </Routes>

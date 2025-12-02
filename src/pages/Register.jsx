@@ -14,6 +14,7 @@ import {
   Link,
 } from "@mui/material";
 import { colors, API_BASE_URL } from "../context/globals";
+import { useAuth } from "../context/AuthContext";
 
 const Registration = () => {
   const navigate = useNavigate();
@@ -30,6 +31,7 @@ const Registration = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
+  const { setUser } = useAuth();
 
   const handleChange = (e) => {
     setValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -66,18 +68,21 @@ const Registration = () => {
         password: values.password,
       };
 
-      await axios.post(`${API_BASE_URL}/api/auth/register`, payload, {
+      const res = await axios.post(`${API_BASE_URL}/api/users/register`, payload, {
         withCredentials: true,
       });
 
-      setSuccessMsg("Registration successful! Redirecting to login...");
-      // ✅ after successful registration → go to login
-      setTimeout(() => navigate("/login"), 2000);
+      // save to AuthContext (also persists to localStorage)
+      if (res.data?.user) {
+        setUser(res.data.user, res.data.token);
+      }
+
+      setSuccessMsg("Registration successful! Redirecting...");
+      // ✅ after successful registration → go to home
+      setTimeout(() => navigate("/"), 1200);
     } catch (err) {
       if (err.response?.status === 400) {
-        setError(err.response.data?.message || "Invalid data.");
-      } else if (err.response?.status === 409) {
-        setError("User with this email already exists.");
+        setError(err.response.data?.message || "Invalid data. Please check if email already exists.");
       } else {
         setError("Registration failed. Please try again.");
       }

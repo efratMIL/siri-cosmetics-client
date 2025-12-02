@@ -12,6 +12,7 @@ import Products from "./pages/Products";
 import SingleProduct from "./pages/SingleProduct";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
+import { AuthProvider } from "./context/AuthContext";
 
 
 const theme = createTheme({
@@ -33,26 +34,28 @@ export default function App() {
     return (
         <ThemeProvider theme={theme}>
             <CssBaseline />
-            <BrowserRouter>
-                <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
-                    <Header />
+            <AuthProvider>
+                <BrowserRouter>
+                    <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+                        <Header />
 
-                    <Box component="main" sx={{ flex: 1, p: 0 }}>
-                        <Routes>
-                            <Route path="/" element={<Home />} />
-                            <Route path="/login" element={<Login />} />
-                            <Route path="/register" element={<Register />} />
-                            <Route path="/products" element={<Products />} />
-                            <Route path="/products/:id" element={<SingleProduct />} />
-                            <Route path="/profile" element={<Profile />} />
-                            <Route path="/dashboard" element={<Dashboard />} />
-                        </Routes>
+                        <Box component="main" sx={{ flex: 1, p: 0 }}>
+                            <Routes>
+                                <Route path="/" element={<Home />} />
+                                <Route path="/login" element={<Login />} />
+                                <Route path="/register" element={<Register />} />
+                                <Route path="/products" element={<Products />} />
+                                <Route path="/products/:id" element={<SingleProduct />} />
+                                <Route path="/profile" element={<Profile />} />
+                                <Route path="/dashboard" element={<Dashboard />} />
+                            </Routes>
+                        </Box>
+
+
+                        <Footer />
                     </Box>
-
-
-                    <Footer />
-                </Box>
-            </BrowserRouter>
+                </BrowserRouter>
+            </AuthProvider>
         </ThemeProvider>
     );
 }

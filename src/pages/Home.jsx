@@ -1,7 +1,9 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
 
 const Home = () => {
+    const navigate = useNavigate();
     return (
         <Box
             sx={{
@@ -48,6 +50,8 @@ const Home = () => {
             <Box sx={{ display: "flex", gap: 2 }}>
                 <Button
                     variant="contained"
+                    onClick={() => navigate("/products")}
+                    aria-label="Shop Now"
                     sx={{
                         bgcolor: "black",
                         px: 4,
@@ -66,6 +70,8 @@ const Home = () => {
 
                 <Button
                     variant="contained"
+                    onClick={() => navigate("/profile")}
+                    aria-label="About Us"
                     sx={{
                         bgcolor: "black",
                         px: 4,

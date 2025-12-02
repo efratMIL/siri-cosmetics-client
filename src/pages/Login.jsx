@@ -13,6 +13,7 @@ import {
   Link,
 } from "@mui/material";
 import { colors, API_BASE_URL } from "../context/globals";
+import { useAuth } from "../context/AuthContext";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ const Login = () => {
 
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { setUser } = useAuth();
 
   const handleChange = (e) => {
     setValues((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -35,20 +37,21 @@ const Login = () => {
     setLoading(true);
 
     try {
-      const res = await axios.post(`${API_BASE_URL}/api/auth/login`, values, {
+      const res = await axios.post(`${API_BASE_URL}/api/users/login`, values, {
         withCredentials: true,
       });
 
-      // save user/token if returned
+      // save user and token to context + localStorage
       if (res.data?.user) {
-        localStorage.setItem("user", JSON.stringify(res.data.user));
+        // update AuthContext (which also persists to localStorage)
+        setUser(res.data.user, res.data.token);
       }
 
       // ✅ go to home or dashboard after successful login
       navigate("/");
     } catch (err) {
-      if (err.response?.status === 401 || err.response?.status === 404) {
-        setError("Email or password is incorrect.");
+      if (err.response?.status === 401) {
+        setError(err.response.data?.message || "Invalid email or password.");
       } else {
         setError("Login failed. Please try again.");
       }

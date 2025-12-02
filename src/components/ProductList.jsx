@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { API_BASE_URL } from "../context/globals";
 import {
     Box,
     Grid,
@@ -24,7 +25,10 @@ export default function ProductList() {
         setError(null);
 
         try {
-            const res = await fetch("http://localhost:8080/api/products");
+            const res = await fetch(`${API_BASE_URL}/api/products`, {
+                // include credentials if your API requires cookies/auth
+                credentials: "include",
+            });
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             const data = await res.json();
 
@@ -66,10 +70,16 @@ export default function ProductList() {
                 <Grid container spacing={3}>
                     {products.length > 0 ? (
                         products.map((product) => {
-                            // נבנה את הכתובת המלאה של התמונה
-                            const imageSrc = product.imageUrl
-                                ? `http://localhost:8080/images/${product.imageUrl}`
-                                : "https://via.placeholder.com/300x200?text=Cosmetics";
+                            // build image URL: if product.imageUrl is already a full URL, use it;
+                            // otherwise assume it's a stored filename and serve from server images path
+                            let imageSrc = "https://via.placeholder.com/300x200?text=Cosmetics";
+                            if (product.imageUrl) {
+                                if (typeof product.imageUrl === "string" && product.imageUrl.startsWith("http")) {
+                                    imageSrc = product.imageUrl;
+                                } else {
+                                    imageSrc = `${API_BASE_URL}/images/${product.imageUrl}`;
+                                }
+                            }
 
                             return (<ProductCard key={product._id} product={product} imageSrc={imageSrc} />);
                         })

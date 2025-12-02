@@ -1,9 +1,11 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
 import { Link } from "react-router-dom";
 import { colors, fonts } from "../context/globals";
 
 const Home = () => {
+    const navigate = useNavigate();
     return (
         <Box
             sx={{
@@ -49,6 +51,8 @@ const Home = () => {
                     component={Link}
                     to="/products"
                     variant="contained"
+                    onClick={() => navigate("/products")}
+                    aria-label="Shop Now"
                     sx={{
                         bgcolor: colors.button,
                         color: colors.backgroundSecondary,
@@ -67,6 +71,8 @@ const Home = () => {
 
                 <Button
                     variant="contained"
+                    onClick={() => navigate("/profile")}
+                    aria-label="About Us"
                     sx={{
                         bgcolor: colors.button,
                         color: colors.backgroundSecondary,

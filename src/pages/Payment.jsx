@@ -12,11 +12,43 @@ export default function Payment() {
     const items = cart?.items || [];
     const total = items.reduce((sum, it) => sum + (it.product?.price || 0) * it.quantity, 0);
 
-    function handlePayWithPayPal() {
-        // Placeholder for real PayPal integration
-        alert(`Simulated PayPal payment of ₪${total.toFixed(2)} for ${name || 'Customer'}`);
-    }
+   async function handlePayWithPayPal() {
+    try {
+        if (!items.length) {
+            alert("העגלה ריקה");
+            return;
+        }
 
+        const response = await fetch("http://localhost:8080/api/orders/checkout", {
+            method: "POST",
+            credentials: "include", // חשוב אם את משתמשת ב־cookies ל־auth
+            headers: {
+                "Content-Type": "application/json",
+                // אם את עדיין על Authorization header במקום cookies:
+                // "Authorization": "Bearer " + yourToken
+            },
+            body: JSON.stringify({
+                items,
+                billingDetails: { name, email, address },
+            }),
+        });
+
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.message || "Error while creating order");
+        }
+
+        const data = await response.json();
+        console.log("ORDER CREATED:", data.order);
+        alert(`ההזמנה נוצרה בהצלחה! סכום: ₪${data.order.totalAmount}`);
+
+        // פה אפשר לרוקן עגלה / לנווט למסך תודה
+        // navigate("/thank-you");
+    } catch (err) {
+        console.error(err);
+        alert(err.message);
+    }
+}
     return (
         <Box sx={{ maxWidth: 1000, mx: 'auto', p: 3 }}>
             <Typography variant="h4" sx={{ mb: 2, color: colors.secondary, fontWeight: 'bold' }}>Checkout</Typography>

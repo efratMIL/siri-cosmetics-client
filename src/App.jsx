@@ -1,6 +1,8 @@
 import React from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Container, Box, CssBaseline, ThemeProvider, createTheme } from "@mui/material";
+import { CartProvider } from "./hooks/useCart";
+import { fonts, colors } from "./context/globals";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
@@ -13,18 +15,25 @@ import SingleProduct from "./pages/SingleProduct";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
 import { AuthProvider } from "./context/AuthContext";
+import Payment from "./pages/Payment";
 
 
 const theme = createTheme({
     typography: {
-        fontFamily: "Rounded Mplus 1c",
+        fontFamily: fonts.secondary,
+        h1: { fontFamily: fonts.primary },
+        h2: { fontFamily: fonts.primary },
+        h3: { fontFamily: fonts.primary },
+        h4: { fontFamily: fonts.primary },
+        h5: { fontFamily: fonts.primary },
+        h6: { fontFamily: fonts.primary },
     },
     palette: {
         primary: {
-            main: "#5c6bc0",
+            main: colors.primary,
         },
         secondary: {
-            main: "#424242",
+            main: colors.secondary,
         },
     },
 });
@@ -40,6 +49,12 @@ export default function App() {
                         <Header />
 
                         <Box component="main" sx={{ flex: 1, p: 0 }}>
+            <BrowserRouter>
+                <Box sx={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+                    <Header />
+
+                    <Box component="main" sx={{ flex: 1, p: 0 }}>
+                        <CartProvider>
                             <Routes>
                                 <Route path="/" element={<Home />} />
                                 <Route path="/login" element={<Login />} />
@@ -57,6 +72,18 @@ export default function App() {
                 </BrowserRouter>
             </AuthProvider>
         </ThemeProvider>
+                                <Route path="/checkout" element={<Payment />} />
+                                <Route path="/profile" element={<Profile />} />
+                                <Route path="/dashboard" element={<Dashboard />} />
+                            </Routes>
+                        </CartProvider>
+                    </Box>
+
+
+                    <Footer />
+                </Box>
+            </BrowserRouter>
+        </ThemeProvider >
     );
 }
 

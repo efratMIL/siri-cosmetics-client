@@ -1,6 +1,8 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Box, Button, Typography } from "@mui/material";
+import { Link } from "react-router-dom";
+import { colors, fonts } from "../context/globals";
 
 const Home = () => {
     const navigate = useNavigate();
@@ -8,14 +10,13 @@ const Home = () => {
         <Box
             sx={{
                 minHeight: "100vh",
-                bgcolor: "#ffe4f3",
+                bgcolor: colors.background,
                 display: "flex",
                 flexDirection: "column",
                 justifyContent: "center",
                 alignItems: "center",
                 textAlign: "center",
                 px: 2,
-                fontFamily: "Rounded Mplus 1c",
             }}
         >
             <Typography
@@ -24,11 +25,10 @@ const Home = () => {
                     fontWeight: 900,
                     mb: 3,
                     fontSize: { xs: "2.2rem", md: "3.3rem" },
-                    background: "linear-gradient(90deg, #ff8abf, #ffb6d9)",
+                    background: colors.gradiant,
                     WebkitBackgroundClip: "text",
                     WebkitTextFillColor: "transparent",
                     letterSpacing: "1px",
-                    fontFamily: "Rounded Mplus 1c",
                 }}
             >
                 Welcome to Siri Cosmetics
@@ -38,9 +38,8 @@ const Home = () => {
                 variant="h6"
                 sx={{
                     maxWidth: "600px",
-                    color: "#5a5a5a",
+                    color: colors.text,
                     mb: 4,
-                    fontFamily: "Rounded Mplus 1c",
                 }}
             >
                 Discover premium beauty products, curated with care and crafted to
@@ -49,19 +48,21 @@ const Home = () => {
 
             <Box sx={{ display: "flex", gap: 2 }}>
                 <Button
+                    component={Link}
+                    to="/products"
                     variant="contained"
                     onClick={() => navigate("/products")}
                     aria-label="Shop Now"
                     sx={{
-                        bgcolor: "black",
+                        bgcolor: colors.button,
+                        color: colors.backgroundSecondary,
                         px: 4,
                         py: 1.5,
                         borderRadius: "30px",
-                        fontFamily: "Rounded Mplus 1c",
                         fontWeight: 600,
                         textTransform: "none",
                         ":hover": {
-                            bgcolor: "#333",
+                            bgcolor: colors.hoverOn,
                         },
                     }}
                 >
@@ -73,15 +74,15 @@ const Home = () => {
                     onClick={() => navigate("/profile")}
                     aria-label="About Us"
                     sx={{
-                        bgcolor: "black",
+                        bgcolor: colors.button,
+                        color: colors.backgroundSecondary,
                         px: 4,
                         py: 1.5,
                         borderRadius: "30px",
-                        fontFamily: "Rounded Mplus 1c",
                         fontWeight: 600,
                         textTransform: "none",
                         ":hover": {
-                            bgcolor: "#333",
+                            bgcolor: colors.hoverOn,
                         },
                     }}
                 >

@@ -1,21 +1,28 @@
-import React from "react";
-import { Box, Typography } from "@mui/material";
+import React, { useState } from "react";
+import { Box, Typography, IconButton } from "@mui/material";
+import { Edit } from '@mui/icons-material';
 import { colors } from "../context/globals";
-import { useAuth} from "../context/AuthContext";
-import {IconButton} from '@mui/material';
-import {Edit} from '@mui/icons-material';
+import { useAuth } from "../context/AuthContext";
+import EditProfileDialog from "../components/EditProfileDialog";
 
 export default function Profile() {
-    const user = useAuth().user || {};
+    const { user, setUser, token } = useAuth();
+    const [openEdit, setOpenEdit] = useState(false);
+
+    const handleSaveProfile = (updatedUser) => {
+        setUser(updatedUser, token);
+    };
+
     return (<Box sx={{ position: 'relative' }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
                 <Typography variant="h4" component="h1" 
                 sx={{ fontWeight: "bold", color: colors.secondary}}>
-                    Hello {user.name}
+                    Hello {user?.name}
                 </Typography>
                 <IconButton 
                     sx={{ color: colors.primary }}
                     aria-label="edit profile"
+                    onClick={() => setOpenEdit(true)}
                 >
                     <Edit />
                 </IconButton>
@@ -54,6 +61,14 @@ export default function Profile() {
                     )}
                 </Box>
             </Box>
+
+            <EditProfileDialog
+                open={openEdit}
+                onClose={() => setOpenEdit(false)}
+                user={user}
+                token={token}
+                onSave={handleSaveProfile}
+            />
         </Box>
     );
 }

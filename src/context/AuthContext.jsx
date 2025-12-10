@@ -6,7 +6,13 @@ export const AuthProvider = ({ children }) => {
   const [user, setUserState] = useState(() => {
     try {
       const raw = localStorage.getItem("user");
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return null;
+      const userData = JSON.parse(raw);
+      // Ensure admin field is set based on email
+      return {
+        ...userData,
+        admin: userData.email === 'yokheved.rose@gmail.com'
+      };
     } catch (e) {
       return null;
     }
@@ -21,8 +27,14 @@ export const AuthProvider = ({ children }) => {
   });
 
   const setUser = (newUser, newToken) => {
-    setUserState(newUser || null);
-    if (newUser) localStorage.setItem("user", JSON.stringify(newUser));
+    // Add admin field based on email
+    const userWithAdmin = newUser ? {
+      ...newUser,
+      admin: newUser.email === 'yokheved.rose@gmail.com'
+    } : null;
+
+    setUserState(userWithAdmin);
+    if (userWithAdmin) localStorage.setItem("user", JSON.stringify(userWithAdmin));
     else localStorage.removeItem("user");
 
     if (newToken) {

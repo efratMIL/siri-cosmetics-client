@@ -109,7 +109,7 @@ function CallToAction() {
                     variant="contained"
                     onClick={handleBook}
                     sx={{
-                        bgcolor: colors.secondary,
+                        bgcolor: colors.button,
                         color: colors.backgroundSecondary,
                         px: 3,
                         py: 1.5,
@@ -119,7 +119,7 @@ function CallToAction() {
                         ':hover': { bgcolor: colors.hoverOn },
                     }}
                 >
-                    Book Appointment
+                    view appointments
                 </Button>
             </Box>
 

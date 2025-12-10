@@ -1,0 +1,144 @@
+import React, { useMemo, useState } from 'react';
+import { Box, Paper, Typography, IconButton } from '@mui/material';
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import { colors } from '../context/globals';
+
+function getMonthMatrix(year, month) {
+    const first = new Date(year, month, 1);
+    const last = new Date(year, month + 1, 0);
+    const daysInMonth = last.getDate();
+    const startDay = first.getDay(); // 0 = Sunday
+
+    const matrix = [];
+    let week = new Array(7).fill(null);
+    let dayCounter = 1;
+
+    // Fill first week
+    for (let i = startDay; i < 7; i++) {
+        week[i] = new Date(year, month, dayCounter++);
+    }
+    matrix.push(week);
+
+    while (dayCounter <= daysInMonth) {
+        week = new Array(7).fill(null);
+        for (let i = 0; i < 7 && dayCounter <= daysInMonth; i++) {
+            week[i] = new Date(year, month, dayCounter++);
+        }
+        matrix.push(week);
+    }
+
+    return matrix;
+}
+
+function formatLocalDate(d) {
+    if (!d) return null;
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const dayNum = String(d.getDate()).padStart(2, '0');
+    return `${year}-${month}-${dayNum}`;
+}
+
+export default function Calendar({ selected, onSelectDate, bookedDays = new Set(), availableTimes = [], selectedTime, onSelectTime }) {
+    const today = new Date();
+    const [viewYear, setViewYear] = useState(today.getFullYear());
+    const [viewMonth, setViewMonth] = useState(today.getMonth());
+
+    const monthMatrix = useMemo(() => getMonthMatrix(viewYear, viewMonth), [viewYear, viewMonth]);
+
+    function prevMonth() {
+        if (viewMonth === 0) {
+            setViewMonth(11);
+            setViewYear(y => y - 1);
+        } else setViewMonth(m => m - 1);
+    }
+
+    function nextMonth() {
+        if (viewMonth === 11) {
+            setViewMonth(0);
+            setViewYear(y => y + 1);
+        } else setViewMonth(m => m + 1);
+    }
+
+    // Force English month names regardless of user's locale
+    const monthName = new Date(viewYear, viewMonth, 1).toLocaleString('en-US', { month: 'long' });
+
+    return (
+        <Paper sx={{ flex: 1, p: 2, bgcolor: colors.background, minWidth: 300 }} elevation={2}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                <Typography variant="h6" sx={{ color: colors.secondary, fontWeight: 'bold' }}>{monthName} {viewYear}</Typography>
+
+                <Box>
+                    <IconButton onClick={prevMonth} sx={{ color: colors.secondary }} aria-label="previous month">
+                        <ChevronLeftIcon />
+                    </IconButton>
+                    <IconButton onClick={nextMonth} sx={{ color: colors.secondary }} aria-label="next month">
+                        <ChevronRightIcon />
+                    </IconButton>
+                </Box>
+            </Box>
+
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, mb: 1 }}>
+                {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => (
+                    <Box key={d} sx={{ textAlign: 'center', fontSize: 12, color: colors.text }}>{d}</Box>
+                ))}
+            </Box>
+
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1 }}>
+                {monthMatrix.map((week, wi) => (
+                    week.map((day, di) => {
+                        const isToday = day && day.toDateString() === new Date().toDateString();
+                        const isSelected = day && selected && day.toDateString() === selected.toDateString();
+                        const localDayKey = day ? formatLocalDate(day) : null;
+                        const isBooked = localDayKey ? bookedDays.has(localDayKey) : false;
+                        const disabled = !day || (day && day < new Date(new Date().setHours(0, 0, 0, 0))) || isBooked;
+
+                        return (
+                            <Box
+                                key={`${wi}-${di}`}
+                                onClick={() => !disabled && onSelectDate(day)}
+                                sx={{
+                                    height: 44,
+                                    borderRadius: 1,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    cursor: disabled ? 'default' : 'pointer',
+                                    bgcolor: isSelected ? colors.secondary : (isToday ? colors.primary : (isBooked ? '#ffd6d6' : 'transparent')),
+                                    color: isSelected ? colors.backgroundSecondary : (isBooked ? '#7a1a1a' : colors.text),
+                                    border: '1px solid',
+                                    borderColor: colors.shadow,
+                                    opacity: disabled ? 0.45 : 1,
+                                }}
+                            >
+                                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                    <Typography variant="body2">{day ? day.getDate() : ''}</Typography>
+                                    {day && !isBooked && (
+                                        <Box sx={{ width: 6, height: 6, borderRadius: '50%', mt: 0.5, bgcolor: '#2ecc71' }} />
+                                    )}
+                                    {day && isBooked && (
+                                        <Typography variant="caption" sx={{ mt: 0.5, color: '#7a1a1a' }}>Booked</Typography>
+                                    )}
+                                </Box>
+                            </Box>
+                        );
+                    })
+                ))}
+            </Box>
+
+            {availableTimes.length > 0 && (
+                <Box sx={{ mt: 2 }}>
+                    <Typography variant="subtitle1" sx={{ color: colors.text, mb: 1 }}>Available times</Typography>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                        {availableTimes.map(t => {
+                            const isSel = selectedTime === t;
+                            return (
+                                <Box key={t} onClick={() => onSelectTime(t)} sx={{ px: 2, py: 1, borderRadius: 2, cursor: 'pointer', bgcolor: isSel ? colors.secondary : colors.button, color: colors.backgroundSecondary, fontWeight: 600 }}>{t}</Box>
+                            );
+                        })}
+                    </Box>
+                </Box>
+            )}
+        </Paper>
+    );
+}

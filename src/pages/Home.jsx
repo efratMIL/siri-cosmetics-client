@@ -1,7 +1,8 @@
 import React from "react";
-import { Box, Button, Typography } from "@mui/material";
-import { Link } from "react-router-dom";
+import { Box, Button, Typography, Snackbar, Alert } from "@mui/material";
+import { Link, useNavigate } from "react-router-dom";
 import { colors, fonts } from "../context/globals";
+import { useAuth } from "../context/AuthContext";
 
 const Home = () => {
     return (
@@ -44,7 +45,30 @@ const Home = () => {
                 bring out your natural glow.
             </Typography>
 
-            <Box sx={{ display: "flex", gap: 2 }}>
+            <CallToAction />
+        </Box>
+    );
+};
+
+export default Home;
+
+function CallToAction() {
+    const navigate = useNavigate();
+    const { user } = useAuth() || {};
+    const [open, setOpen] = React.useState(false);
+
+    function handleBook() {
+        if (!user) {
+            setOpen(true);
+            navigate('/login');
+            return;
+        }
+        navigate('/bookappointment');
+    }
+
+    return (
+        <>
+            <Box sx={{ display: 'flex', gap: 2 }}>
                 <Button
                     component={Link}
                     to="/products"
@@ -54,12 +78,10 @@ const Home = () => {
                         color: colors.backgroundSecondary,
                         px: 4,
                         py: 1.5,
-                        borderRadius: "30px",
+                        borderRadius: '30px',
                         fontWeight: 600,
-                        textTransform: "none",
-                        ":hover": {
-                            bgcolor: colors.hoverOn,
-                        },
+                        textTransform: 'none',
+                        ':hover': { bgcolor: colors.hoverOn },
                     }}
                 >
                     Shop Now
@@ -67,24 +89,45 @@ const Home = () => {
 
                 <Button
                     variant="contained"
+                    component={Link}
+                    to="/about"
                     sx={{
                         bgcolor: colors.button,
                         color: colors.backgroundSecondary,
                         px: 4,
                         py: 1.5,
-                        borderRadius: "30px",
+                        borderRadius: '30px',
                         fontWeight: 600,
-                        textTransform: "none",
-                        ":hover": {
-                            bgcolor: colors.hoverOn,
-                        },
+                        textTransform: 'none',
+                        ':hover': { bgcolor: colors.hoverOn },
                     }}
                 >
                     About Us
                 </Button>
-            </Box>
-        </Box>
-    );
-};
 
-export default Home;
+                <Button
+                    variant="contained"
+                    onClick={handleBook}
+                    sx={{
+                        bgcolor: colors.secondary,
+                        color: colors.backgroundSecondary,
+                        px: 3,
+                        py: 1.5,
+                        borderRadius: '30px',
+                        fontWeight: 600,
+                        textTransform: 'none',
+                        ':hover': { bgcolor: colors.hoverOn },
+                    }}
+                >
+                    Book Appointment
+                </Button>
+            </Box>
+
+            <Snackbar open={open} autoHideDuration={3000} onClose={() => setOpen(false)}>
+                <Alert onClose={() => setOpen(false)} severity="warning" sx={{ width: '100%' }}>
+                    you need to login first
+                </Alert>
+            </Snackbar>
+        </>
+    );
+}

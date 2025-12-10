@@ -154,11 +154,17 @@ export default function ViewAppointments() {
         }
     }
 
+    console.log('User admin status:', user?.admin, 'User:', user);
+
     return (
         <Box sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-                <Typography variant="h4" sx={{ fontWeight: 'bold', color: colors.secondary, fontFamily: fonts.primary }}>Book Appointment</Typography>
-                <Button variant="contained" onClick={handleBook} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Book Appointment</Button>
+                <Typography variant="h4" sx={{ fontWeight: 'bold', color: colors.secondary, fontFamily: fonts.primary }}>
+                    {user?.admin ? 'View Appointments' : 'Book Appointment'}
+                </Typography>
+                {!user?.admin && (
+                    <Button variant="contained" onClick={handleBook} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Book Appointment</Button>
+                )}
             </Box>
 
             <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>

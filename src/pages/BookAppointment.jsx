@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Button } from '@mui/material';
+import { Box, Typography, Button, Dialog, DialogTitle, DialogContent, DialogActions, TextField } from '@mui/material';
 import { colors, fonts } from '../context/globals';
 import { useAuth } from '../context/AuthContext';
 import Calendar from '../components/Calendar';
@@ -11,6 +11,13 @@ export default function ViewAppointments() {
     const [selectedType, setSelectedType] = useState(null);
     const [selectedTime, setSelectedTime] = useState(null);
     const { user } = useAuth();
+    const [openDialog, setOpenDialog] = useState(false);
+    const [newAppointmentType, setNewAppointmentType] = useState({
+        name: '',
+        description: '',
+        price: '',
+        durationMinutes: ''
+    });
 
     const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
     const [bookedDays, setBookedDays] = useState(new Map());
@@ -165,13 +172,52 @@ export default function ViewAppointments() {
         }
     }
 
+    async function handleAddAppointmentType() {
+        if (!newAppointmentType.name || !newAppointmentType.price || !newAppointmentType.durationMinutes) {
+            window.alert('Please fill in all required fields');
+            return;
+        }
+
+        try {
+            const body = {
+                name: newAppointmentType.name,
+                description: newAppointmentType.description,
+                price: parseFloat(newAppointmentType.price),
+                durationMinutes: parseInt(newAppointmentType.durationMinutes)
+            };
+
+            const res = await fetch(`${API_BASE}/api/appointment-types`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                window.alert(err.message || 'Failed to create appointment type');
+                return;
+            }
+
+            const created = await res.json();
+            setAppointmentTypes(prev => [...prev, created.data || created]);
+            setOpenDialog(false);
+            setNewAppointmentType({ name: '', description: '', price: '', durationMinutes: '' });
+            window.alert('Appointment type created successfully');
+        } catch (err) {
+            console.error('Error creating appointment type:', err);
+            window.alert('Error creating appointment type');
+        }
+    }
+
     return (
         <Box sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
                 <Typography variant="h4" sx={{ fontWeight: 'bold', color: colors.secondary, fontFamily: fonts.primary }}>
                     {user?.admin ? 'View Appointments' : 'Book Appointment'}
                 </Typography>
-                {!user?.admin && (
+                {user?.admin ? (
+                    <Button variant="contained" onClick={() => setOpenDialog(true)} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Add Appointment Type</Button>
+                ) : (
                     <Button variant="contained" onClick={handleBook} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Book Appointment</Button>
                 )}
             </Box>
@@ -194,6 +240,51 @@ export default function ViewAppointments() {
                     onSelectTime={setSelectedTime}
                 />
             </Box>
+
+            {/* Dialog for adding appointment type */}
+            <Dialog open={openDialog} onClose={() => setOpenDialog(false)} maxWidth="sm" fullWidth>
+                <DialogTitle sx={{ bgcolor: colors.backgroundSecondary, color: colors.secondary }}>Add New Appointment Type</DialogTitle>
+                <DialogContent sx={{ mt: 2 }}>
+                    <TextField
+                        fullWidth
+                        label="Service Name"
+                        required
+                        value={newAppointmentType.name}
+                        onChange={(e) => setNewAppointmentType(prev => ({ ...prev, name: e.target.value }))}
+                        sx={{ mb: 2 }}
+                    />
+                    <TextField
+                        fullWidth
+                        label="Description"
+                        multiline
+                        rows={3}
+                        value={newAppointmentType.description}
+                        onChange={(e) => setNewAppointmentType(prev => ({ ...prev, description: e.target.value }))}
+                        sx={{ mb: 2 }}
+                    />
+                    <TextField
+                        fullWidth
+                        label="Price (₪)"
+                        required
+                        type="number"
+                        value={newAppointmentType.price}
+                        onChange={(e) => setNewAppointmentType(prev => ({ ...prev, price: e.target.value }))}
+                        sx={{ mb: 2 }}
+                    />
+                    <TextField
+                        fullWidth
+                        label="Duration (minutes)"
+                        required
+                        type="number"
+                        value={newAppointmentType.durationMinutes}
+                        onChange={(e) => setNewAppointmentType(prev => ({ ...prev, durationMinutes: e.target.value }))}
+                    />
+                </DialogContent>
+                <DialogActions sx={{ p: 2 }}>
+                    <Button onClick={() => setOpenDialog(false)} sx={{ color: colors.text }}>Cancel</Button>
+                    <Button onClick={handleAddAppointmentType} variant="contained" sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Add</Button>
+                </DialogActions>
+            </Dialog>
         </Box>
     );
 }

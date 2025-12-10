@@ -5,7 +5,7 @@ import { colors } from '../context/globals';
 export default function AppointmentTypeCard({ appointmentType, isSelected, onSelect }) {
     return (
         <ListItem
-            button
+            component="div"
             selected={isSelected}
             onClick={() => onSelect(appointmentType)}
             sx={{
@@ -17,6 +17,10 @@ export default function AppointmentTypeCard({ appointmentType, isSelected, onSel
                 alignItems: 'flex-start',
                 px: 2,
                 py: 1.5,
+                cursor: 'pointer',
+                '&:hover': {
+                    opacity: 0.9,
+                },
             }}
         >
             <Box sx={{ display: 'flex', width: '100%', gap: 2, alignItems: 'center' }}>

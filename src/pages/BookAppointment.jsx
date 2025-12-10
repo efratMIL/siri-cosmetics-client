@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import Calendar from '../components/Calendar';
 import AppointmentTypeList from '../components/AppointmentTypeList';
 
-export default function BookAppointment() {
+export default function ViewAppointments() {
     const [selected, setSelected] = useState(null);
     const [appointmentTypes, setAppointmentTypes] = useState([]);
     const [selectedType, setSelectedType] = useState(null);
@@ -13,7 +13,7 @@ export default function BookAppointment() {
     const { user } = useAuth();
 
     const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
-    const [bookedDays, setBookedDays] = useState(new Set());
+    const [bookedDays, setBookedDays] = useState(new Map());
 
     function formatLocalDate(d) {
         if (!d) return null;
@@ -21,6 +21,13 @@ export default function BookAppointment() {
         const month = String(d.getMonth() + 1).padStart(2, '0');
         const dayNum = String(d.getDate()).padStart(2, '0');
         return `${year}-${month}-${dayNum}`;
+    }
+
+    function formatTime(date) {
+        const d = new Date(date);
+        const hours = String(d.getHours()).padStart(2, '0');
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+        return `${hours}:${minutes}`;
     }
 
     useEffect(() => {
@@ -62,15 +69,18 @@ export default function BookAppointment() {
                 const json = await res.json();
                 const items = json.data || [];
 
-                const set = new Set(items.map(it => {
+                const map = new Map();
+                items.forEach(it => {
                     const d = new Date(it.date);
-                    return formatLocalDate(d);
-                }));
+                    const dateKey = formatLocalDate(d);
+                    const time = formatTime(d);
+                    map.set(dateKey, time);
+                });
 
-                setBookedDays(set);
+                setBookedDays(map);
             } catch (err) {
                 console.error('Failed loading booked days', err);
-                setBookedDays(new Set());
+                setBookedDays(new Map());
             }
         }
 
@@ -137,9 +147,10 @@ export default function BookAppointment() {
             const created = await postRes.json();
             // Add booked day locally so calendar updates immediately (use local date key)
             const localKey = formatLocalDate(appointmentDate);
+            const time = formatTime(appointmentDate);
             setBookedDays(prev => {
-                const next = new Set(prev);
-                next.add(localKey);
+                const next = new Map(prev);
+                next.set(localKey, time);
                 return next;
             });
 
@@ -157,8 +168,12 @@ export default function BookAppointment() {
     return (
         <Box sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-                <Typography variant="h4" sx={{ fontWeight: 'bold', color: colors.secondary, fontFamily: fonts.primary }}>Book Appointment</Typography>
-                <Button variant="contained" onClick={handleBook} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Book Appointment</Button>
+                <Typography variant="h4" sx={{ fontWeight: 'bold', color: colors.secondary, fontFamily: fonts.primary }}>
+                    {user?.admin ? 'View Appointments' : 'Book Appointment'}
+                </Typography>
+                {!user?.admin && (
+                    <Button variant="contained" onClick={handleBook} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Book Appointment</Button>
+                )}
             </Box>
 
             <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>

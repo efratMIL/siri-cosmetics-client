@@ -39,7 +39,7 @@ function formatLocalDate(d) {
     return `${year}-${month}-${dayNum}`;
 }
 
-export default function Calendar({ selected, onSelectDate, bookedDays = new Set(), availableTimes = [], selectedTime, onSelectTime }) {
+export default function Calendar({ selected, onSelectDate, bookedDays = new Map(), availableTimes = [], selectedTime, onSelectTime }) {
     const today = new Date();
     const [viewYear, setViewYear] = useState(today.getFullYear());
     const [viewMonth, setViewMonth] = useState(today.getMonth());
@@ -90,8 +90,10 @@ export default function Calendar({ selected, onSelectDate, bookedDays = new Set(
                         const isToday = day && day.toDateString() === new Date().toDateString();
                         const isSelected = day && selected && day.toDateString() === selected.toDateString();
                         const localDayKey = day ? formatLocalDate(day) : null;
-                        const isBooked = localDayKey ? bookedDays.has(localDayKey) : false;
-                        const disabled = !day || (day && day < new Date(new Date().setHours(0, 0, 0, 0))) || isBooked;
+                        const appointmentTime = localDayKey ? bookedDays.get(localDayKey) : null;
+                        const isBooked = !!appointmentTime;
+                        const isPast = day && day < new Date(new Date().setHours(0, 0, 0, 0));
+                        const disabled = !day || isPast || isBooked;
 
                         return (
                             <Box
@@ -114,10 +116,10 @@ export default function Calendar({ selected, onSelectDate, bookedDays = new Set(
                                 <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                     <Typography variant="body2">{day ? day.getDate() : ''}</Typography>
                                     {day && !isBooked && (
-                                        <Box sx={{ width: 6, height: 6, borderRadius: '50%', mt: 0.5, bgcolor: '#2ecc71' }} />
+                                        <Box sx={{ width: 6, height: 6, borderRadius: '50%', mt: 0.5, bgcolor: isPast ? '#9e9e9e' : '#2ecc71' }} />
                                     )}
-                                    {day && isBooked && (
-                                        <Typography variant="caption" sx={{ mt: 0.5, color: '#7a1a1a' }}>Booked</Typography>
+                                    {day && isBooked && appointmentTime && (
+                                        <Typography variant="caption" sx={{ mt: 0.5, color: '#7a1a1a', fontSize: '0.65rem' }}>{appointmentTime}</Typography>
                                     )}
                                 </Box>
                             </Box>

@@ -58,9 +58,19 @@ export default function BookAppointment() {
         } else setViewMonth(m => m + 1);
     }
 
-    const monthName = new Date(viewYear, viewMonth, 1).toLocaleString('default', { month: 'long' });
+    // Force English month names regardless of user's locale
+    const monthName = new Date(viewYear, viewMonth, 1).toLocaleString('en-US', { month: 'long' });
 
     const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
+    const [bookedDays, setBookedDays] = useState(new Set());
+
+    function formatLocalDate(d) {
+        if (!d) return null;
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const dayNum = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${dayNum}`;
+    }
 
     useEffect(() => {
         // fetch appointment types from server
@@ -77,6 +87,32 @@ export default function BookAppointment() {
 
         loadTypes();
     }, []);
+
+    // Fetch appointments for the current visible month to mark booked days
+    useEffect(() => {
+        async function loadBookedDays() {
+            try {
+                const start = new Date(viewYear, viewMonth, 1);
+                const end = new Date(viewYear, viewMonth + 1, 0);
+
+                const res = await fetch(`${API_BASE}/api/appointments/date-range?startDate=${encodeURIComponent(start.toISOString())}&endDate=${encodeURIComponent(end.toISOString())}`);
+                const json = await res.json();
+                const items = json.data || [];
+
+                const set = new Set(items.map(it => {
+                    const d = new Date(it.date);
+                    return formatLocalDate(d);
+                }));
+
+                setBookedDays(set);
+            } catch (err) {
+                console.error('Failed loading booked days', err);
+                setBookedDays(new Set());
+            }
+        }
+
+        loadBookedDays();
+    }, [viewMonth, viewYear]);
 
     const availableTimes = ['09:00', '10:00', '11:30', '13:00', '15:00'];
 
@@ -136,6 +172,14 @@ export default function BookAppointment() {
             }
 
             const created = await postRes.json();
+            // Add booked day locally so calendar updates immediately (use local date key)
+            const localKey = formatLocalDate(appointmentDate);
+            setBookedDays(prev => {
+                const next = new Set(prev);
+                next.add(localKey);
+                return next;
+            });
+
             window.alert('Appointment booked successfully');
             // reset selections
             setSelected(null);
@@ -156,19 +200,49 @@ export default function BookAppointment() {
 
             <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
                 {/* Left side: details + appointment types */}
-                <Paper sx={{ flex: 1, p: 3, bgcolor: colors.backgroundSecondary }} elevation={2}>
+                <Paper sx={{ flex: 1, p: 3, bgcolor: colors.backgroundSecondary, minWidth: 300 }} elevation={2}>
                     <Typography variant="h6" sx={{ mb: 2, color: colors.text }}>Your details</Typography>
                     <Typography variant="body2" sx={{ color: colors.text, mb: 2 }}>
                         Please choose a service from the list below, pick a date and time, then click "Book Appointment".
                     </Typography>
 
                     <Typography variant="subtitle1" sx={{ mb: 1, color: colors.text }}>Available Services</Typography>
-                    <List>
-                        {appointmentTypes.map(t => (
-                            <ListItem key={t._id || t.id} button selected={selectedType && (selectedType._id === t._id)} onClick={() => setSelectedType(t)}>
-                                <ListItemText primary={`${t.name} — ${t.durationMinutes} min — ₪${t.price}`} secondary={t.description} />
-                            </ListItem>
-                        ))}
+                    <List sx={{ p: 0 }}>
+                        {appointmentTypes.map(t => {
+                            const isSel = selectedType && (selectedType._id === t._id);
+                            return (
+                                <ListItem
+                                    key={t._id || t.id}
+                                    button
+                                    selected={isSel}
+                                    onClick={() => setSelectedType(t)}
+                                    sx={{
+                                        mb: 1,
+                                        borderRadius: 2,
+                                        boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
+                                        bgcolor: isSel ? colors.secondary : 'white',
+                                        color: isSel ? colors.backgroundSecondary : 'inherit',
+                                        alignItems: 'flex-start',
+                                        px: 2,
+                                        py: 1.5,
+                                    }}
+                                >
+                                    <Box sx={{ display: 'flex', width: '100%', gap: 2, alignItems: 'center' }}>
+                                        <Box sx={{ flex: 1 }}>
+                                            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isSel ? colors.backgroundSecondary : colors.text }}>{t.name}</Typography>
+                                            {t.description && (
+                                                <Typography variant="body2" sx={{ color: isSel ? colors.backgroundSecondary : colors.text, mt: 0.5 }}>{t.description}</Typography>
+                                            )}
+                                        </Box>
+
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 0.5 }}>
+                                            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: isSel ? colors.backgroundSecondary : colors.text }}>₪{t.price}</Typography>
+                                            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: isSel ? colors.backgroundSecondary : colors.text }}>{t.durationMinutes} min</Typography>
+                                        </Box>
+                                    </Box>
+                                </ListItem>
+                            );
+                        })}
                         {appointmentTypes.length === 0 && (
                             <ListItem>
                                 <ListItemText primary="No services found" />
@@ -178,7 +252,7 @@ export default function BookAppointment() {
                 </Paper>
 
                 {/* Right side calendar panel */}
-                <Paper sx={{ width: 380, p: 2, bgcolor: colors.background }} elevation={2}>
+                <Paper sx={{ flex: 1, p: 2, bgcolor: colors.background, minWidth: 300 }} elevation={2}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                         <Typography variant="h6" sx={{ color: colors.secondary, fontWeight: 'bold' }}>{monthName} {viewYear}</Typography>
 
@@ -203,7 +277,9 @@ export default function BookAppointment() {
                             week.map((day, di) => {
                                 const isToday = day && day.toDateString() === new Date().toDateString();
                                 const isSelected = day && selected && day.toDateString() === selected.toDateString();
-                                const disabled = !day || (day && day < new Date(new Date().setHours(0,0,0,0)));
+                                const localDayKey = day ? formatLocalDate(day) : null;
+                                const isBooked = localDayKey ? bookedDays.has(localDayKey) : false;
+                                const disabled = !day || (day && day < new Date(new Date().setHours(0,0,0,0))) || isBooked;
 
                                 return (
                                     <Box
@@ -216,16 +292,22 @@ export default function BookAppointment() {
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                             cursor: disabled ? 'default' : 'pointer',
-                                            bgcolor: isSelected ? colors.secondary : (isToday ? colors.primary : 'transparent'),
-                                            color: isSelected ? colors.backgroundSecondary : colors.text,
+                                            bgcolor: isSelected ? colors.secondary : (isToday ? colors.primary : (isBooked ? '#ffd6d6' : 'transparent')),
+                                            color: isSelected ? colors.backgroundSecondary : (isBooked ? '#7a1a1a' : colors.text),
                                             border: '1px solid',
                                             borderColor: colors.shadow,
                                             opacity: disabled ? 0.45 : 1,
                                         }}
                                     >
-                                        <Typography variant="body2">
-                                            {day ? day.getDate() : ''}
-                                        </Typography>
+                                        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                            <Typography variant="body2">{day ? day.getDate() : ''}</Typography>
+                                            {day && !isBooked && (
+                                                <Box sx={{ width: 6, height: 6, borderRadius: '50%', mt: 0.5, bgcolor: '#2ecc71' }} />
+                                            )}
+                                            {day && isBooked && (
+                                                <Typography variant="caption" sx={{ mt: 0.5, color: '#7a1a1a' }}>Booked</Typography>
+                                            )}
+                                        </Box>
                                     </Box>
                                 );
                             })

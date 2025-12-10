@@ -4,6 +4,8 @@ import { colors, fonts } from '../context/globals';
 import { useAuth } from '../context/AuthContext';
 import Calendar from '../components/Calendar';
 import AppointmentTypeList from '../components/AppointmentTypeList';
+import WeeklyScheduleEditor from '../components/WeeklyScheduleEditor';
+import SpecialDaysEditor from '../components/SpecialDaysEditor';
 
 export default function ViewAppointments() {
     const [selected, setSelected] = useState(null);
@@ -12,6 +14,8 @@ export default function ViewAppointments() {
     const [selectedTime, setSelectedTime] = useState(null);
     const { user } = useAuth();
     const [openDialog, setOpenDialog] = useState(false);
+    const [openScheduleEditor, setOpenScheduleEditor] = useState(false);
+    const [openSpecialDaysEditor, setOpenSpecialDaysEditor] = useState(false);
     const [newAppointmentType, setNewAppointmentType] = useState({
         name: '',
         description: '',
@@ -216,7 +220,11 @@ export default function ViewAppointments() {
                     {user?.admin ? 'View Appointments' : 'Book Appointment'}
                 </Typography>
                 {user?.admin ? (
-                    <Button variant="contained" onClick={() => setOpenDialog(true)} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Add Appointment Type</Button>
+                    <Box sx={{ display: 'flex', gap: 2 }}>
+                        <Button variant="outlined" onClick={() => setOpenScheduleEditor(true)} sx={{ borderColor: colors.secondary, color: colors.secondary }}>Edit Weekly Schedule</Button>
+                        <Button variant="outlined" onClick={() => setOpenSpecialDaysEditor(true)} sx={{ borderColor: colors.secondary, color: colors.secondary }}>Edit Special Days</Button>
+                        <Button variant="contained" onClick={() => setOpenDialog(true)} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Add Appointment Type</Button>
+                    </Box>
                 ) : (
                     <Button variant="contained" onClick={handleBook} sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Book Appointment</Button>
                 )}
@@ -285,6 +293,24 @@ export default function ViewAppointments() {
                     <Button onClick={handleAddAppointmentType} variant="contained" sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>Add</Button>
                 </DialogActions>
             </Dialog>
+
+            {/* Weekly Schedule Editor */}
+            <WeeklyScheduleEditor
+                open={openScheduleEditor}
+                onClose={() => setOpenScheduleEditor(false)}
+                onSave={() => {
+                    // Optionally refresh any data here
+                }}
+            />
+
+            {/* Special Days Editor */}
+            <SpecialDaysEditor
+                open={openSpecialDaysEditor}
+                onClose={() => setOpenSpecialDaysEditor(false)}
+                onSave={() => {
+                    // Optionally refresh any data here
+                }}
+            />
         </Box>
     );
 }

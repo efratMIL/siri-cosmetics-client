@@ -124,9 +124,9 @@ const Header = () => {
                         {user && (
                             <IconButton 
                                 component={RouterLink}
-                                to="/bookappointment"
+                                to="/appointments"
                                 sx={{ color: colors.backgroundSecondary }}
-                                title="Book / View My Appointments"
+                                title="View Appointments"
                             >
                                 <CalendarMonthIcon />
                             </IconButton>

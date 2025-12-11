@@ -17,7 +17,7 @@ import SingleProduct from "./pages/SingleProduct";
 import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
 import Payment from "./pages/Payment";
-import BookAppointment from "./pages/BookAppointment";
+import ViewAppointments from "./pages/ViewAppointments";
 import AdminAppointments from "./pages/AdminAppointments";
 
 const theme = createTheme({
@@ -59,7 +59,7 @@ export default function App() {
                                     <Route path="/products" element={<Products />} />
                                     <Route path="/products/:id" element={<SingleProduct />} />
                                     <Route path="/checkout" element={<Payment />} />
-                                    <Route path="/bookappointment" element={<BookAppointment />} />
+                                    <Route path="/appointments" element={<ViewAppointments />} />
                                     <Route path="/admin/appointments" element={<AdminAppointments />} />
                                     <Route path="/profile" element={<Profile />} />
                                     <Route path="/dashboard" element={<Dashboard />} />

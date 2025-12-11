@@ -63,7 +63,7 @@ function CallToAction() {
             navigate('/login');
             return;
         }
-        navigate('/bookappointment');
+        navigate('/appointments');
     }
 
     return (

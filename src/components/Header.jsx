@@ -1,6 +1,7 @@
 import React from "react";
 import { AppBar, Toolbar, Typography, Container, Box, Button, IconButton, Badge } from "@mui/material";
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { colors } from "../context/globals";
 import { useCart } from '../hooks/useCart';
@@ -48,7 +49,18 @@ const Header = () => {
                     <Box sx={{ display: 'flex', gap: 2, alignItems: 'center' }}>
                         {user ? (
                             <>
-                                <Typography sx={{ color: colors.primary }}>Hello, {user.name}</Typography>
+                                <Typography 
+                                    component={RouterLink}
+                                    to="/"
+                                    sx={{ 
+                                        color: colors.backgroundSecondary,
+                                        textDecoration: 'none',
+                                        cursor: 'pointer',
+                                        '&:hover': { color: colors.primary },
+                                    }}
+                                >
+                                    Hello, {user.name}
+                                </Typography>
                                 <Button component={RouterLink} to="/profile" variant="outlined" sx={{ textTransform: 'none' }}>
                                     Profile
                                 </Button>
@@ -94,7 +106,18 @@ const Header = () => {
                             </>
                         )}
 
-                        <Box sx={{ ml: 2 }}>
+                        {user && (
+                            <IconButton 
+                                component={RouterLink}
+                                to="/bookappointment"
+                                sx={{ color: colors.backgroundSecondary }}
+                                title="View Appointments"
+                            >
+                                <CalendarMonthIcon />
+                            </IconButton>
+                        )}
+
+                        <Box sx={{ ml: 1 }}>
                             <CartButton />
                         </Box>
                     </Box>
@@ -113,7 +136,7 @@ function CartButton() {
 
     return (
         <IconButton component={RouterLink} to="/checkout" sx={{ color: colors.backgroundSecondary }}>
-            <Badge badgeContent={totalQty} color="warning">
+            <Badge badgeContent={totalQty}>
                 <ShoppingCartIcon />
             </Badge>
         </IconButton>

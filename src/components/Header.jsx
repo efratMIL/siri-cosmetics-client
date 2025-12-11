@@ -2,6 +2,7 @@ import React from "react";
 import { AppBar, Toolbar, Typography, Container, Box, Button, IconButton, Badge } from "@mui/material";
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
+import EventNoteIcon from '@mui/icons-material/EventNote'; // ⬅️ new icon for admin appointments
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import { colors } from "../context/globals";
 import { useCart } from '../hooks/useCart';
@@ -61,10 +62,23 @@ const Header = () => {
                                 >
                                     Hello, {user.name}
                                 </Typography>
-                                <Button component={RouterLink} to="/profile" variant="outlined" sx={{ textTransform: 'none' }}>
+                                <Button
+                                    component={RouterLink}
+                                    to="/profile"
+                                    variant="outlined"
+                                    sx={{ textTransform: 'none' }}
+                                >
                                     Profile
                                 </Button>
-                                <Button onClick={handleLogout} variant="contained" sx={{ backgroundColor: colors.button, color: colors.backgroundSecondary, textTransform: 'none' }}>
+                                <Button
+                                    onClick={handleLogout}
+                                    variant="contained"
+                                    sx={{
+                                        backgroundColor: colors.button,
+                                        color: colors.backgroundSecondary,
+                                        textTransform: 'none'
+                                    }}
+                                >
                                     Logout
                                 </Button>
                             </>
@@ -106,14 +120,27 @@ const Header = () => {
                             </>
                         )}
 
+                        {/* User appointment booking (all logged-in users) */}
                         {user && (
                             <IconButton 
                                 component={RouterLink}
                                 to="/bookappointment"
                                 sx={{ color: colors.backgroundSecondary }}
-                                title="View Appointments"
+                                title="Book / View My Appointments"
                             >
                                 <CalendarMonthIcon />
+                            </IconButton>
+                        )}
+
+                        {/* Admin appointments management (admins only) */}
+                        {user?.admin && (
+                            <IconButton
+                                component={RouterLink}
+                                to="/admin/appointments"
+                                sx={{ color: colors.backgroundSecondary }}
+                                title="Manage All Appointments"
+                            >
+                                <EventNoteIcon />
                             </IconButton>
                         )}
 
@@ -132,10 +159,17 @@ export default Header;
 
 function CartButton() {
     const cartContext = useCart();
-    const totalQty = cartContext?.cart?.items?.reduce((s, it) => s + (it.quantity || 0), 0) || 0;
+    const totalQty = cartContext?.cart?.items?.reduce(
+        (s, it) => s + (it.quantity || 0),
+        0
+    ) || 0;
 
     return (
-        <IconButton component={RouterLink} to="/checkout" sx={{ color: colors.backgroundSecondary }}>
+        <IconButton
+            component={RouterLink}
+            to="/checkout"
+            sx={{ color: colors.backgroundSecondary }}
+        >
             <Badge badgeContent={totalQty}>
                 <ShoppingCartIcon />
             </Badge>

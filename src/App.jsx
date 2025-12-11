@@ -5,6 +5,7 @@ import { CartProvider } from "./hooks/useCart";
 import { fonts, colors } from "./context/globals";
 import { AuthProvider } from "./context/AuthContext";
 
+
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 
@@ -17,7 +18,7 @@ import Profile from "./pages/Profile";
 import Dashboard from "./pages/Dashboard";
 import Payment from "./pages/Payment";
 import BookAppointment from "./pages/BookAppointment";
-
+import AdminAppointments from "./pages/AdminAppointments";
 
 const theme = createTheme({
     typography: {
@@ -59,6 +60,7 @@ export default function App() {
                                     <Route path="/products/:id" element={<SingleProduct />} />
                                     <Route path="/checkout" element={<Payment />} />
                                     <Route path="/bookappointment" element={<BookAppointment />} />
+                                    <Route path="/admin/appointments" element={<AdminAppointments />} />
                                     <Route path="/profile" element={<Profile />} />
                                     <Route path="/dashboard" element={<Dashboard />} />
                                 </Routes>

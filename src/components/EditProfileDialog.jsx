@@ -15,6 +15,7 @@ import {
     Select
 } from "@mui/material";
 import { colors, API_BASE_URL } from "../context/globals";
+import ShippingAddressManager from "./ShippingAddressManager";
 
 const SKIN_TYPES = ['normal', 'dry', 'oily', 'combination', 'sensitive'];
 
@@ -23,6 +24,7 @@ export default function EditProfileDialog({ open, onClose, user, token, onSave }
         name: user?.name || '',
         phone: user?.phone || '',
         address: user?.address || '',
+        shippingAddresses: user?.shippingAddresses || [],
         skinType: user?.cosmeticPreferences?.skinType || '',
         allergies: user?.cosmeticPreferences?.allergies || [],
         preferredTreatments: user?.cosmeticPreferences?.preferredTreatments || [],
@@ -37,6 +39,7 @@ export default function EditProfileDialog({ open, onClose, user, token, onSave }
                 name: user?.name || '',
                 phone: user?.phone || '',
                 address: user?.address || '',
+                shippingAddresses: user?.shippingAddresses || [],
                 skinType: user?.cosmeticPreferences?.skinType || '',
                 allergies: user?.cosmeticPreferences?.allergies || [],
                 preferredTreatments: user?.cosmeticPreferences?.preferredTreatments || [],
@@ -94,6 +97,7 @@ export default function EditProfileDialog({ open, onClose, user, token, onSave }
                 name: formData.name,
                 phone: formData.phone,
                 address: formData.address,
+                shippingAddresses: formData.shippingAddresses,
                 cosmeticPreferences: {
                     skinType: formData.skinType,
                     allergies: formData.allergies,
@@ -157,12 +161,21 @@ export default function EditProfileDialog({ open, onClose, user, token, onSave }
                         fullWidth
                     />
                     <TextField
-                        label="Address"
+                        label="Address (Legacy)"
                         name="address"
                         value={formData.address}
                         onChange={handleChange}
                         fullWidth
+                        helperText="Use Shipping Addresses below for better address management"
                     />
+
+                    {/* Shipping Addresses */}
+                    <Box sx={{ mt: 2 }}>
+                        <ShippingAddressManager
+                            addresses={formData.shippingAddresses}
+                            onChange={(addresses) => setFormData({ ...formData, shippingAddresses: addresses })}
+                        />
+                    </Box>
 
                     {/* Cosmetic Preferences */}
                     <Typography variant="h6" sx={{ color: colors.secondary, mt: 2, mb: 1 }}>

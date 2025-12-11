@@ -50,14 +50,56 @@ export default function Profile() {
                      <Typography variant="body1">
                         <strong>Address:</strong> {user.address}
                     </Typography>
+                    
+                    {/* Shipping Addresses */}
+                    {user.shippingAddresses && user.shippingAddresses.length > 0 && (
+                        <>
+                            <Typography variant="h6" sx={{ mt: 3, mb: 2, color: colors.primary }}>
+                                Shipping Addresses
+                            </Typography>
+                            {user.shippingAddresses.map((address, index) => (
+                                <Box key={index} sx={{ mb: 2, pl: 2 }}>
+                                    <Typography variant="body1" sx={{ mb: 0.5 }}>
+                                        <strong>
+                                            {address.street} {address.number}
+                                            {address.aptNumber && `, Apt ${address.aptNumber}`}
+                                            {address.isDefault && ' (Default)'}
+                                        </strong>
+                                    </Typography>
+                                    <Typography variant="body2" sx={{ color: colors.text }}>
+                                        {address.city}, {address.country}
+                                    </Typography>
+                                </Box>
+                            ))}
+                        </>
+                    )}
+
                     {user.cosmeticPreferences && (
-                        <Typography variant="body1">
-                            <strong>Cosmetic Preferences:</strong> 
-                            {user.cosmeticPreferences.skinType && ` Skin Type: ${user.cosmeticPreferences.skinType};`}
-                            {user.cosmeticPreferences.allergies && ` Allergies: ${user.cosmeticPreferences.allergies.join(", ")};` }
-                            {user.cosmeticPreferences.preferredTreatments && `preferredTreatments ${user.cosmeticPreferences.preferredTreatments.join(", ")}.`}
-                            {user.cosmeticPreferences.notes && ` Notes: ${user.cosmeticPreferences.notes}.`}
-                        </Typography>
+                        <>
+                            <Typography variant="h6" sx={{ mt: 3, mb: 2, color: colors.primary }}>
+                                Cosmetic Preferences
+                            </Typography>
+                            {user.cosmeticPreferences.skinType && (
+                                <Typography variant="body1" sx={{ mb: 1 }}>
+                                    <strong>Skin Type:</strong> {user.cosmeticPreferences.skinType.charAt(0).toUpperCase() + user.cosmeticPreferences.skinType.slice(1)}
+                                </Typography>
+                            )}
+                            {user.cosmeticPreferences.allergies && user.cosmeticPreferences.allergies.length > 0 && (
+                                <Typography variant="body1" sx={{ mb: 1 }}>
+                                    <strong>Allergies:</strong> {user.cosmeticPreferences.allergies.join(", ")}
+                                </Typography>
+                            )}
+                            {user.cosmeticPreferences.preferredTreatments && user.cosmeticPreferences.preferredTreatments.length > 0 && (
+                                <Typography variant="body1" sx={{ mb: 1 }}>
+                                    <strong>Preferred Treatments:</strong> {user.cosmeticPreferences.preferredTreatments.join(", ")}
+                                </Typography>
+                            )}
+                            {user.cosmeticPreferences.notes && (
+                                <Typography variant="body1" sx={{ mb: 1 }}>
+                                    <strong>Notes:</strong> {user.cosmeticPreferences.notes}
+                                </Typography>
+                            )}
+                        </>
                     )}
                 </Box>
             </Box>

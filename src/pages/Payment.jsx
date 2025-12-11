@@ -1,16 +1,84 @@
-import React, { useState } from 'react';
-import { Box, Typography, Paper, TextField, Button, Divider } from '@mui/material';
+import React, { useState, useEffect } from 'react';
+import { 
+    Box, 
+    Typography, 
+    Paper, 
+    TextField, 
+    Button, 
+    Divider,
+    FormControl,
+    InputLabel,
+    Select,
+    MenuItem,
+    Radio,
+    RadioGroup,
+    FormControlLabel,
+    FormLabel
+} from '@mui/material';
 import { useCart } from '../hooks/useCart';
 import CartWindow from '../components/CartWindow';
-import { colors } from '../context/globals';
+import { colors, API_BASE_URL } from '../context/globals';
+import { useAuth } from '../context/AuthContext';
 
 export default function Payment() {
     const { cart } = useCart() || { cart: { items: [] } };
+    const { user } = useAuth();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [address, setAddress] = useState('');
+    const [useShippingAddress, setUseShippingAddress] = useState('custom');
+    const [selectedAddressId, setSelectedAddressId] = useState('');
     const items = cart?.items || [];
     const total = items.reduce((sum, it) => sum + (it.product?.price || 0) * it.quantity, 0);
+
+    const userShippingAddresses = user?.shippingAddresses || [];
+    const hasShippingAddresses = userShippingAddresses.length > 0;
+
+    useEffect(() => {
+        // Pre-fill user data
+        if (user) {
+            setName(user.name || '');
+            setEmail(user.email || '');
+            
+            // Auto-select default address if exists
+            if (hasShippingAddresses) {
+                const defaultAddress = userShippingAddresses.find(addr => addr.isDefault);
+                if (defaultAddress) {
+                    setUseShippingAddress('saved');
+                    setSelectedAddressId(defaultAddress._id);
+                    updateAddressFromSaved(defaultAddress);
+                }
+            }
+        }
+    }, [user, hasShippingAddresses]);
+
+    const updateAddressFromSaved = (addressObj) => {
+        if (addressObj) {
+            const fullAddress = `${addressObj.street} ${addressObj.number}${addressObj.aptNumber ? ', Apt ' + addressObj.aptNumber : ''}, ${addressObj.city}, ${addressObj.country}`;
+            setAddress(fullAddress);
+        }
+    };
+
+    const handleAddressTypeChange = (e) => {
+        const value = e.target.value;
+        setUseShippingAddress(value);
+        
+        if (value === 'saved' && hasShippingAddresses) {
+            const defaultAddress = userShippingAddresses.find(addr => addr.isDefault) || userShippingAddresses[0];
+            setSelectedAddressId(defaultAddress._id);
+            updateAddressFromSaved(defaultAddress);
+        } else if (value === 'custom') {
+            setAddress(user?.address || '');
+            setSelectedAddressId('');
+        }
+    };
+
+    const handleSavedAddressChange = (e) => {
+        const addressId = e.target.value;
+        setSelectedAddressId(addressId);
+        const selectedAddress = userShippingAddresses.find(addr => addr._id === addressId);
+        updateAddressFromSaved(selectedAddress);
+    };
 
    async function handlePayWithPayPal() {
     try {
@@ -19,7 +87,7 @@ export default function Payment() {
             return;
         }
 
-        const response = await fetch("http://localhost:8080/api/orders/checkout", {
+        const response = await fetch(`${API_BASE_URL}/api/orders/checkout`, {
             method: "POST",
             credentials: "include", // חשוב אם את משתמשת ב־cookies ל־auth
             headers: {
@@ -59,7 +127,58 @@ export default function Payment() {
 
                     <TextField fullWidth label="Full name" value={name} onChange={(e) => setName(e.target.value)} sx={{ mb: 2 }} />
                     <TextField fullWidth label="Email" value={email} onChange={(e) => setEmail(e.target.value)} sx={{ mb: 2 }} />
-                    <TextField fullWidth label="Address" value={address} onChange={(e) => setAddress(e.target.value)} sx={{ mb: 2 }} />
+                    
+                    {/* Shipping Address Selection */}
+                    {hasShippingAddresses && (
+                        <FormControl component="fieldset" sx={{ mb: 2, width: '100%' }}>
+                            <FormLabel component="legend" sx={{ color: colors.text }}>Shipping Address</FormLabel>
+                            <RadioGroup
+                                value={useShippingAddress}
+                                onChange={handleAddressTypeChange}
+                            >
+                                <FormControlLabel 
+                                    value="saved" 
+                                    control={<Radio sx={{ color: colors.primary }} />} 
+                                    label="Use saved address" 
+                                />
+                                <FormControlLabel 
+                                    value="custom" 
+                                    control={<Radio sx={{ color: colors.primary }} />} 
+                                    label="Enter custom address" 
+                                />
+                            </RadioGroup>
+                        </FormControl>
+                    )}
+
+                    {hasShippingAddresses && useShippingAddress === 'saved' && (
+                        <FormControl fullWidth sx={{ mb: 2 }}>
+                            <InputLabel>Select Address</InputLabel>
+                            <Select
+                                value={selectedAddressId}
+                                onChange={handleSavedAddressChange}
+                                label="Select Address"
+                            >
+                                {userShippingAddresses.map((addr) => (
+                                    <MenuItem key={addr._id} value={addr._id}>
+                                        {addr.street} {addr.number}
+                                        {addr.aptNumber && `, Apt ${addr.aptNumber}`}
+                                        {', '}{addr.city}, {addr.country}
+                                        {addr.isDefault && ' (Default)'}
+                                    </MenuItem>
+                                ))}
+                            </Select>
+                        </FormControl>
+                    )}
+
+                    <TextField 
+                        fullWidth 
+                        label="Address" 
+                        value={address} 
+                        onChange={(e) => setAddress(e.target.value)} 
+                        sx={{ mb: 2 }}
+                        disabled={useShippingAddress === 'saved'}
+                        helperText={useShippingAddress === 'saved' ? 'Address auto-filled from saved addresses' : ''}
+                    />
 
                     <Divider sx={{ my: 2 }} />
 

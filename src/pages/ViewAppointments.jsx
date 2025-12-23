@@ -14,38 +14,45 @@ import { colors, fonts } from "../context/globals";
 import { useAuth } from "../context/AuthContext";
 import Calendar from "../components/Calendar";
 import AppointmentTypeList from "../components/AppointmentTypeList";
-import WeeklyScheduleEditor from "../components/WeeklyScheduleEditor";
-import SpecialDaysEditor from "../components/SpecialDaysEditor";
 import AppointmentDetailsDialog from "../components/AppointmentDetailsDialog";
+import AppointmentCard from "../components/AppointmentCard";
+import { hideLoadingSignale, showLoadingSignale } from "../hooks/showLoadingSignale";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
-const ACTIVE_STATUSES = ["scheduled", "confirmed"];
+const ACTIVE_STATUSES = ["active", "scheduled"];
 
 export default function ViewAppointments() {
   const [selected, setSelected] = useState(null);
   const [appointmentTypes, setAppointmentTypes] = useState([]);
   const [selectedType, setSelectedType] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
+  const [baseAvailableTimes, setBaseAvailableTimes] = useState([]);
   const { user } = useAuth();
 
-  const [openDialog, setOpenDialog] = useState(false);
-  const [openScheduleEditor, setOpenScheduleEditor] = useState(false);
-  const [openSpecialDaysEditor, setOpenSpecialDaysEditor] = useState(false);
-  const [newAppointmentType, setNewAppointmentType] = useState({
-    name: "",
-    description: "",
-    price: "",
-    durationMinutes: "",
-  });
-
-  const [bookedDays, setBookedDays] = useState(new Map());
   const [appointments, setAppointments] = useState([]);
 
   // for details dialog
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
 
-  const baseAvailableTimes = ["09:00", "10:00", "11:30", "13:00", "15:00"];
+  async function loadAvailableTimes(date) {
+    console.log("Loading available times for date:", date);
+    return fetch(
+      `${API_BASE}/api/appointments/available-time-slots?date=${encodeURIComponent(
+        date.toISOString()
+      )}`
+    )
+      .then((res) => res.json())
+      .then((json) => {
+        console.log("Available times response:", json);
+        return json.data || [];
+      })
+      .catch((err) => {
+        console.error("Failed loading available times", err);
+        return [];
+      });
+  }
+
 
   function formatLocalDate(d) {
     if (!d) return null;
@@ -81,9 +88,9 @@ export default function ViewAppointments() {
   }, []);
 
   // =========================
-  // Load appointments & booked days
+  // Load appointments
   // =========================
-  async function loadAppointmentsAndBookedDays() {
+  async function loadAppointments() {
     if (!user) return;
 
     try {
@@ -111,28 +118,14 @@ export default function ViewAppointments() {
 
       setAppointments(items);
 
-      // Only treat active (scheduled/confirmed) as "booked"
-      const active = items.filter((it) => ACTIVE_STATUSES.includes(it.status));
-
-      const map = new Map();
-      active.forEach((it) => {
-        const d = new Date(it.date);
-        const dateKey = formatLocalDate(d);
-        const time = formatTime(d);
-        // if you ever support multiple per day, this can become an array
-        map.set(dateKey, time);
-      });
-
-      setBookedDays(map);
     } catch (err) {
-      console.error("Failed loading booked days", err);
-      setBookedDays(new Map());
+      console.error("Failed loading appointments", err);
       setAppointments([]);
     }
   }
 
   useEffect(() => {
-    loadAppointmentsAndBookedDays();
+    loadAppointments();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
@@ -165,26 +158,7 @@ export default function ViewAppointments() {
     appointmentDate.setHours(h, m, 0, 0);
 
     try {
-      // server-side will also check overlapping/time slot, but we do a quick pre-check
-      const checkRes = await fetch(
-        `${API_BASE}/api/appointments/by-date?date=${encodeURIComponent(
-          appointmentDate.toISOString()
-        )}`
-      );
-      const checkJson = await checkRes.json();
-      const already =
-        checkJson.count !== undefined
-          ? checkJson.count
-          : checkJson.data
-          ? checkJson.data.length
-          : 0;
-      if (already > 0) {
-        window.alert(
-          "Selected day already has an appointment. Please choose another day."
-        );
-        return;
-      }
-
+     
       const body = {
         userId: user._id || user.id,
         appointmentTypeId: selectedType._id || selectedType.id,
@@ -204,13 +178,12 @@ export default function ViewAppointments() {
       }
 
       await postRes.json();
-
+      setBaseAvailableTimes(b => b.filter(t => t !== selectedTime));
       window.alert("Appointment booked successfully");
 
       // refresh appointments + calendar
-      await loadAppointmentsAndBookedDays();
+      await loadAppointments();
 
-      setSelected(null);
       setSelectedTime(null);
       setSelectedType(null);
     } catch (err) {
@@ -220,86 +193,31 @@ export default function ViewAppointments() {
   }
 
   // =========================
-  // Add appointment type (admin)
-  // =========================
-  async function handleAddAppointmentType() {
-    if (
-      !newAppointmentType.name ||
-      !newAppointmentType.price ||
-      !newAppointmentType.durationMinutes
-    ) {
-      window.alert("Please fill in all required fields");
-      return;
-    }
-
-    try {
-      const body = {
-        name: newAppointmentType.name,
-        description: newAppointmentType.description,
-        price: parseFloat(newAppointmentType.price),
-        durationMinutes: parseInt(newAppointmentType.durationMinutes),
-      };
-
-      const res = await fetch(`${API_BASE}/api/appointment-types`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({}));
-        window.alert(err.message || "Failed to create appointment type");
-        return;
-      }
-
-      const created = await res.json();
-      setAppointmentTypes((prev) => [...prev, created.data || created]);
-      setOpenDialog(false);
-      setNewAppointmentType({
-        name: "",
-        description: "",
-        price: "",
-        durationMinutes: "",
-      });
-      window.alert("Appointment type created successfully");
-    } catch (err) {
-      console.error("Error creating appointment type:", err);
-      window.alert("Error creating appointment type");
-    }
-  }
-
-  // =========================
   // Calendar date selection
   // =========================
-  function handleSelectDate(date) {
+  async function handleSelectDate(date) {
     setSelected(date);
+    setBaseAvailableTimes([]);
+    showLoadingSignale();
+    const times = await loadAvailableTimes(date);
+    setBaseAvailableTimes(times);
+    hideLoadingSignale();
 
     // For clients (non-admin): if that day has an ACTIVE appointment, open details
     if (!user?.admin) {
       const key = formatLocalDate(date);
       const appointmentForDay = appointments.find((a) => {
         return (
-          ACTIVE_STATUSES.includes(a.status) &&
           formatLocalDate(new Date(a.date)) === key
         );
       });
+
       if (appointmentForDay) {
         setSelectedAppointment(appointmentForDay);
         setDetailsOpen(true);
       }
     }
   }
-
-  // For booking: if selected day already has an active appointment -> no times
-  const selectedDayKey = selected ? formatLocalDate(selected) : null;
-  const isSelectedBooked = selectedDayKey
-    ? bookedDays.has(selectedDayKey)
-    : false;
-  const timesForSelectedDay = !isSelectedBooked ? baseAvailableTimes : [];
-
-  const upcomingAppointments = appointments.filter((a) =>
-    ACTIVE_STATUSES.includes(a.status)
-  );
 
   // =========================
   // Render
@@ -323,49 +241,20 @@ export default function ViewAppointments() {
             fontFamily: fonts.primary,
           }}
         >
-          {user?.admin ? "View Appointments" : "Book Appointment"}
+          Book Appointment
         </Typography>
 
-        {user?.admin ? (
-          <Box sx={{ display: "flex", gap: 2 }}>
-            <Button
-              variant="outlined"
-              onClick={() => setOpenScheduleEditor(true)}
-              sx={{ borderColor: colors.secondary, color: colors.secondary }}
-            >
-              Edit Weekly Schedule
-            </Button>
-            <Button
-              variant="outlined"
-              onClick={() => setOpenSpecialDaysEditor(true)}
-              sx={{ borderColor: colors.secondary, color: colors.secondary }}
-            >
-              Edit Special Days
-            </Button>
-            <Button
-              variant="contained"
-              onClick={() => setOpenDialog(true)}
-              sx={{
-                bgcolor: colors.secondary,
-                color: colors.backgroundSecondary,
-              }}
-            >
-              Add Appointment Type
-            </Button>
-          </Box>
-        ) : (
-          <Button
-            variant="contained"
-            onClick={handleBook}
-            sx={{
-              bgcolor: colors.secondary,
-              color: colors.backgroundSecondary,
-            }}
-            disabled={isSelectedBooked} // can't book on a booked day
-          >
-            Book Appointment
-          </Button>
-        )}
+        <Button
+          variant="contained"
+          onClick={handleBook}
+          sx={{
+            bgcolor: colors.secondary,
+            color: colors.backgroundSecondary,
+          }}
+          disabled={selected == null && selectedTime == null && selectedType == null}
+        >
+          Book Appointment
+        </Button>
       </Box>
 
       {/* Main layout */}
@@ -387,183 +276,25 @@ export default function ViewAppointments() {
         <Calendar
           selected={selected}
           onSelectDate={handleSelectDate}
-          bookedDays={bookedDays}
-          availableTimes={timesForSelectedDay}
+          availableTimes={baseAvailableTimes}
           selectedTime={selectedTime}
           onSelectTime={setSelectedTime}
+          appointments={appointments}
+          onViewAppointment={(app) => {
+            setSelectedAppointment(app);
+            setDetailsOpen(true);
+          }}
         />
       </Box>
 
-      {/* Client: My Upcoming Appointments */}
-      {!user?.admin && (
-        <Box sx={{ mt: 4 }}>
-          <Typography
-            variant="h6"
-            sx={{
-              mb: 2,
-              fontFamily: fonts.primary,
-              color: colors.secondary,
-            }}
-          >
-            My Upcoming Appointments
-          </Typography>
-
-          {upcomingAppointments.length === 0 ? (
-            <Typography variant="body2">
-              You have no upcoming appointments.
-            </Typography>
-          ) : (
-            upcomingAppointments.map((app) => (
-              <Box
-                key={app._id}
-                sx={{
-                  p: 2,
-                  mb: 1.5,
-                  borderRadius: 2,
-                  border: "1px solid " + colors.shadow,
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                }}
-              >
-                <Box>
-                  <Typography variant="body2">
-                    {new Date(app.date).toLocaleString()}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {app.appointmentTypeId?.name || "Service"} — status:{" "}
-                    {app.status}
-                  </Typography>
-                </Box>
-                <Button
-                  size="small"
-                  variant="outlined"
-                  onClick={() => {
-                    setSelectedAppointment(app);
-                    setDetailsOpen(true);
-                  }}
-                >
-                  View Details
-                </Button>
-              </Box>
-            ))
-          )}
-        </Box>
-      )}
-
-      {/* Dialog for adding appointment type (admin) */}
-      <Dialog
-        open={openDialog}
-        onClose={() => setOpenDialog(false)}
-        maxWidth="sm"
-        fullWidth
-      >
-        <DialogTitle
-          sx={{ bgcolor: colors.backgroundSecondary, color: colors.secondary }}
-        >
-          Add New Appointment Type
-        </DialogTitle>
-        <DialogContent sx={{ mt: 2 }}>
-          <TextField
-            fullWidth
-            label="Service Name"
-            required
-            value={newAppointmentType.name}
-            onChange={(e) =>
-              setNewAppointmentType((prev) => ({
-                ...prev,
-                name: e.target.value,
-              }))
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label="Description"
-            multiline
-            rows={3}
-            value={newAppointmentType.description}
-            onChange={(e) =>
-              setNewAppointmentType((prev) => ({
-                ...prev,
-                description: e.target.value,
-              }))
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label="Price (₪)"
-            required
-            type="number"
-            value={newAppointmentType.price}
-            onChange={(e) =>
-              setNewAppointmentType((prev) => ({
-                ...prev,
-                price: e.target.value,
-              }))
-            }
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            fullWidth
-            label="Duration (minutes)"
-            required
-            type="number"
-            value={newAppointmentType.durationMinutes}
-            onChange={(e) =>
-              setNewAppointmentType((prev) => ({
-                ...prev,
-                durationMinutes: e.target.value,
-              }))
-            }
-          />
-        </DialogContent>
-        <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenDialog(false)} sx={{ color: colors.text }}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handleAddAppointmentType}
-            variant="contained"
-            sx={{
-              bgcolor: colors.secondary,
-              color: colors.backgroundSecondary,
-            }}
-          >
-            Add
-          </Button>
-        </DialogActions>
-      </Dialog>
-
-      {/* Weekly Schedule Editor (admin) */}
-      <WeeklyScheduleEditor
-        open={openScheduleEditor}
-        onClose={() => setOpenScheduleEditor(false)}
-        onSave={() => {
-          // Refresh after schedule changes if needed
-          loadAppointmentsAndBookedDays();
-        }}
-      />
-
-      {/* Special Days Editor (admin) */}
-      <SpecialDaysEditor
-        open={openSpecialDaysEditor}
-        onClose={() => setOpenSpecialDaysEditor(false)}
-        onSave={() => {
-          // Refresh if special days affect open/close times in future
-          loadAppointmentsAndBookedDays();
-        }}
-      />
-
-      {/* Appointment details dialog (client) */}
+      {/* Appointment details dialog */}
       <AppointmentDetailsDialog
         open={detailsOpen}
         onClose={() => setDetailsOpen(false)}
         appointment={selectedAppointment}
         onCancelSuccess={async () => {
           // after cancel, reload appointments & calendar
-          await loadAppointmentsAndBookedDays();
+          await loadAppointments();
         }}
       />
     </Box>

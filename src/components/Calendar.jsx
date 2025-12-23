@@ -1,9 +1,12 @@
 // src/components/Calendar.jsx
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Box, Paper, Typography, IconButton } from "@mui/material";
 import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 import ChevronRightIcon from "@mui/icons-material/ChevronRight";
-import { colors } from "../context/globals";
+import { colors, fonts } from "../context/globals";
+import AppointmentCard from "./AppointmentCard";
+
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
 function getMonthMatrix(year, month) {
   const first = new Date(year, month, 1);
@@ -47,14 +50,16 @@ function formatLocalDate(d) {
 export default function Calendar({
   selected,
   onSelectDate,
-  bookedDays = new Map(),
-  availableTimes = [],
+  availableTimes,
   selectedTime,
   onSelectTime,
+  appointments = [],
+  onViewAppointment,
 }) {
   const today = new Date();
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
+  const [bookedDays, setBookedDays] = useState(new Map());
 
   const monthMatrix = useMemo(
     () => getMonthMatrix(viewYear, viewMonth),
@@ -80,8 +85,44 @@ export default function Calendar({
     month: "long",
   });
 
+  useEffect(() => {
+    // Fetch booked days for the current month
+    fetch(`${API_BASE}/api/appointments/fully-booked-days?month=${viewMonth}&year=${viewYear}`)
+      .then((res) => res.json())
+      .then((data) => {
+        const bookedMap = new Map();
+        data.fullyBookedDays.forEach((day) => {
+          const date = new Date(viewYear, viewMonth, day);
+          const dateKey = formatLocalDate(date);
+          bookedMap.set(dateKey, null); // no time for fully booked days
+        });
+        setBookedDays(bookedMap);
+      })
+      .catch((err) => {
+        console.error("Error fetching booked days:", err);
+        setBookedDays(new Map());
+      });
+  }, [viewMonth, viewYear]);
+
+
   const todayMidnight = new Date();
   todayMidnight.setHours(0, 0, 0, 0);
+
+  // Create a map of dates that have appointments
+  const appointmentDays = useMemo(() => {
+    const map = new Map();
+    appointments.forEach((app) => {
+      const key = formatLocalDate(new Date(app.date));
+      if (!map.has(key)) {
+        map.set(key, []);
+      }
+      map.get(key).push(app);
+    });
+    return map;
+  }, [appointments]);
+
+  // Get appointments for selected date
+  const selectedDayAppointments = selected ? appointmentDays.get(formatLocalDate(selected)) || [] : [];
 
   return (
     <Paper
@@ -159,14 +200,15 @@ export default function Calendar({
             const appointmentTime = localDayKey
               ? bookedDays.get(localDayKey)
               : null;
-            const isBooked = !!appointmentTime;
+            const isBooked = bookedDays.has(localDayKey);
+            const hasAppointment = localDayKey && appointmentDays.has(localDayKey);
             const isPast = day && day < todayMidnight;
             const disabled = !day || isPast; // booked future days are still clickable
 
             return (
               <Box
                 key={`${wi}-${di}`}
-                onClick={() => !disabled && onSelectDate(day)}
+                onClick={() => !disabled && !isBooked && onSelectDate(day)}
                 sx={{
                   height: 44,
                   borderRadius: 1,
@@ -177,17 +219,19 @@ export default function Calendar({
                   bgcolor: isSelected
                     ? colors.secondary
                     : isBooked
-                    ? "#ffd6d6"
-                    : isToday
-                    ? colors.primary
-                    : "transparent",
+                      ? "#ffd6d6"
+                      : isToday
+                        ? colors.primary
+                        : "transparent",
                   color: isSelected
                     ? colors.backgroundSecondary
-                    : isBooked
-                    ? "#7a1a1a"
-                    : colors.text,
-                  border: "1px solid",
-                  borderColor: colors.shadow,
+                    : hasAppointment
+                      ? colors.primary
+                      : isBooked
+                        ? "#7a1a1a"
+                        : colors.text,
+                  border: "2px solid",
+                  borderColor: hasAppointment ? colors.primary : colors.shadow,
                   opacity: disabled ? 0.45 : 1,
                   transition: "background 0.15s",
                   "&:hover": !disabled && !isSelected
@@ -236,6 +280,25 @@ export default function Calendar({
           })
         )}
       </Box>
+
+      {/* Selected Day Appointments */}
+      {selectedDayAppointments.length > 0 && (
+        <Box sx={{ mt: 3 }}>
+          <Typography
+            variant="subtitle1"
+            sx={{ color: colors.text, mb: 1, fontWeight: 600, fontFamily: fonts.primary }}
+          >
+            Your Appointments on {selected?.toLocaleDateString()}
+          </Typography>
+          {selectedDayAppointments.map((app) => (
+            <AppointmentCard
+              key={app._id}
+              appointment={app}
+              onViewDetails={onViewAppointment}
+            />
+          ))}
+        </Box>
+      )}
 
       {/* Time selection */}
       {availableTimes.length > 0 && (

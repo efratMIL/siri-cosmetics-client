@@ -27,6 +27,9 @@ import RefreshIcon from "@mui/icons-material/Refresh";  // reload
 
 import { useAuth } from "../context/AuthContext";
 import { colors, fonts } from "../context/globals";
+import AddAppointmentTypeDialog from "../components/AddAppointmentTypeDialog";
+import WeeklyScheduleEditor from "../components/WeeklyScheduleEditor";
+import SpecialDaysEditor from "../components/SpecialDaysEditor";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
@@ -53,6 +56,11 @@ export default function AdminAppointments() {
   const [editTarget, setEditTarget] = useState(null);
   const [editDate, setEditDate] = useState("");
   const [editTime, setEditTime] = useState("");
+
+  // Admin management dialogs
+  const [openAddTypeDialog, setOpenAddTypeDialog] = useState(false);
+  const [openScheduleEditor, setOpenScheduleEditor] = useState(false);
+  const [openSpecialDaysEditor, setOpenSpecialDaysEditor] = useState(false);
 
   // Guard: only admins can see this page
   if (!user?.admin) {
@@ -281,15 +289,41 @@ export default function AdminAppointments() {
           Manage Appointments
         </Typography>
 
-        <Button
-          variant="outlined"
-          startIcon={<RefreshIcon />}
-          onClick={loadAppointments}
-          disabled={loading}
-          sx={{ borderColor: colors.secondary, color: colors.secondary }}
-        >
-          {loading ? "Refreshing..." : "Refresh"}
-        </Button>
+        <Box sx={{ display: "flex", gap: 2 }}>
+          <Button
+            variant="outlined"
+            onClick={() => setOpenScheduleEditor(true)}
+            sx={{ borderColor: colors.secondary, color: colors.secondary }}
+          >
+            Edit Weekly Schedule
+          </Button>
+          <Button
+            variant="outlined"
+            onClick={() => setOpenSpecialDaysEditor(true)}
+            sx={{ borderColor: colors.secondary, color: colors.secondary }}
+          >
+            Edit Special Days
+          </Button>
+          <Button
+            variant="contained"
+            onClick={() => setOpenAddTypeDialog(true)}
+            sx={{
+              bgcolor: colors.secondary,
+              color: colors.backgroundSecondary,
+            }}
+          >
+            Add Appointment Type
+          </Button>
+          <Button
+            variant="outlined"
+            startIcon={<RefreshIcon />}
+            onClick={loadAppointments}
+            disabled={loading}
+            sx={{ borderColor: colors.secondary, color: colors.secondary }}
+          >
+            {loading ? "Refreshing..." : "Refresh"}
+          </Button>
+        </Box>
       </Box>
 
       {/* Table */}
@@ -444,6 +478,34 @@ export default function AdminAppointments() {
           {snackbar.message}
         </Alert>
       </Snackbar>
+
+      {/* Add Appointment Type Dialog */}
+      <AddAppointmentTypeDialog
+        open={openAddTypeDialog}
+        onClose={() => setOpenAddTypeDialog(false)}
+        onSuccess={() => {
+          // Refresh after adding new type if needed
+          loadAppointments();
+        }}
+      />
+
+      {/* Weekly Schedule Editor */}
+      <WeeklyScheduleEditor
+        open={openScheduleEditor}
+        onClose={() => setOpenScheduleEditor(false)}
+        onSave={() => {
+          loadAppointments();
+        }}
+      />
+
+      {/* Special Days Editor */}
+      <SpecialDaysEditor
+        open={openSpecialDaysEditor}
+        onClose={() => setOpenSpecialDaysEditor(false)}
+        onSave={() => {
+          loadAppointments();
+        }}
+      />
     </Box>
   );
 }

@@ -68,9 +68,8 @@ export default function ProductList() {
                         products.map((product) => {
                             // נבנה את הכתובת המלאה של התמונה
                             const imageSrc = product.imageUrl
-                                ? `http://localhost:8080/images/${product.imageUrl}`
-                                : "https://via.placeholder.com/300x200?text=Cosmetics";
-
+                                ? `http://localhost:8080/${product.imageUrl}`
+                                : "https://via.placeholder.com/300x300?text=Product";
                             return (<ProductCard key={product._id} product={product} imageSrc={imageSrc} />);
                         })
                     ) : (

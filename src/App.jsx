@@ -19,6 +19,7 @@ import Dashboard from "./pages/Dashboard";
 import Payment from "./pages/Payment";
 import ViewAppointments from "./pages/ViewAppointments";
 import AdminAppointments from "./pages/AdminAppointments";
+import About from "./pages/About";
 
 const theme = createTheme({
     typography: {
@@ -63,6 +64,7 @@ export default function App() {
                                     <Route path="/admin/appointments" element={<AdminAppointments />} />
                                     <Route path="/profile" element={<Profile />} />
                                     <Route path="/dashboard" element={<Dashboard />} />
+                                    <Route path="/about" element={<About />} />
                                 </Routes>
                             </CartProvider>
                         </Box>

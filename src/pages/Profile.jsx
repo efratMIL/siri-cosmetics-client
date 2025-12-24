@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { Box, Typography, IconButton } from "@mui/material";
+import { Box, Typography, IconButton, Button } from "@mui/material";
 import { Edit } from '@mui/icons-material';
+import { Link as RouterLink } from "react-router-dom";
 import { colors } from "../context/globals";
 import { useAuth } from "../context/AuthContext";
 import EditProfileDialog from "../components/EditProfileDialog";
@@ -101,6 +102,23 @@ export default function Profile() {
                             )}
                         </>
                     )}
+                </Box>
+                
+                {/* Order History Button */}
+                <Box sx={{ mt: 3 }}>
+                    <Button
+                        component={RouterLink}
+                        to="/order-history"
+                        variant="contained"
+                        sx={{
+                            backgroundColor: colors.primary,
+                            color: colors.secondary,
+                            textTransform: 'none',
+                            '&:hover': { backgroundColor: colors.button }
+                        }}
+                    >
+                        View Order History
+                    </Button>
                 </Box>
             </Box>
 

@@ -16,7 +16,7 @@ import Calendar from "../components/Calendar";
 import AppointmentTypeList from "../components/AppointmentTypeList";
 import AppointmentDetailsDialog from "../components/AppointmentDetailsDialog";
 import AppointmentCard from "../components/AppointmentCard";
-import { hideLoadingSignale, showLoadingSignale } from "../hooks/showLoadingSignale";
+import { useLoadingSignal } from "../hooks/showLoadingSignale";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 const ACTIVE_STATUSES = ["active", "scheduled"];
@@ -28,6 +28,8 @@ export default function ViewAppointments() {
   const [selectedTime, setSelectedTime] = useState(null);
   const [baseAvailableTimes, setBaseAvailableTimes] = useState([]);
   const { user } = useAuth();
+
+  const { showLoading, hideLoading, LoadingComponent } = useLoadingSignal();
 
   const [appointments, setAppointments] = useState([]);
 
@@ -198,10 +200,10 @@ export default function ViewAppointments() {
   async function handleSelectDate(date) {
     setSelected(date);
     setBaseAvailableTimes([]);
-    showLoadingSignale();
+    showLoading();
     const times = await loadAvailableTimes(date);
     setBaseAvailableTimes(times);
-    hideLoadingSignale();
+    hideLoading();
 
     // For clients (non-admin): if that day has an ACTIVE appointment, open details
     if (!user?.admin) {
@@ -297,6 +299,7 @@ export default function ViewAppointments() {
           await loadAppointments();
         }}
       />
+      <LoadingComponent />
     </Box>
   );
 }

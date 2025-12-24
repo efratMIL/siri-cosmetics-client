@@ -13,14 +13,15 @@ import {
 } from "@mui/material";
 import ProductCard from "./ProductCard";
 import { colors } from "../context/globals";
+import { useLoadingSignal } from "../hooks/showLoadingSignale";
 
 export default function ProductList() {
     const [products, setProducts] = useState([]);
-    const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState(null);
+    const { showLoading, hideLoading, LoadingComponent } = useLoadingSignal();
 
     const fetchProducts = async () => {
-        setIsLoading(true);
+        showLoading();
         setError(null);
 
         try {
@@ -40,7 +41,7 @@ export default function ProductList() {
             console.error("Error fetching products:", err);
             setError(err.message);
         } finally {
-            setIsLoading(false);
+            hideLoading();
         }
     };
 
@@ -57,40 +58,16 @@ export default function ProductList() {
                 </Alert>
             )}
 
-            {isLoading ? (
-                <Box sx={{ textAlign: "center", mt: 5 }}>
-                    <CircularProgress />
-                    <Typography sx={{ mt: 2 }}>טוען נתונים...</Typography>
-                </Box>
-            ) : (
-                <Grid container spacing={3}>
-                    {products.length > 0 ? (
-                        products.map((product) => {
-                            // נבנה את הכתובת המלאה של התמונה
-                            const imageSrc = product.imageUrl
-                                ? `http://localhost:8080/${product.imageUrl}`
-                                : "https://via.placeholder.com/300x300?text=Product";
-                            return (<ProductCard key={product._id} product={product} imageSrc={imageSrc} />);
-                        })
-                    ) : (
-                        <Grid item xs={12}>
-                            <Box
-                                sx={{
-                                    p: 6,
-                                    textAlign: "center",
-                                    borderRadius: 3,
-                                    border: "1px dashed " + colors.shadow,
-                                    backgroundColor: colors.backgroundSecondary,
-                                }}
-                            >
-                                <Typography variant="h6" color="text.secondary">
-                                    אין מוצרים להצגה
-                                </Typography>
-                            </Box>
-                        </Grid>
-                    )}
-                </Grid>
-            )}
+            <Grid container spacing={3}>
+                {products.map((product) => {
+                    // נבנה את הכתובת המלאה של התמונה
+                    const imageSrc = product.imageUrl
+                        ? `http://localhost:8080/${product.imageUrl}`
+                        : "https://via.placeholder.com/300x300?text=Product";
+                    return (<ProductCard key={product._id} product={product} imageSrc={imageSrc} />);
+                })}
+            </Grid>
+            <LoadingComponent />
         </Box>
     );
 }

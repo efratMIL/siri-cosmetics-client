@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
     Box,
     Grid,
@@ -17,6 +18,7 @@ import { useCart } from '../hooks/useCart';
 import { colors } from "../context/globals";
 
 const ProductCard = ({ product, imageSrc }) => {
+    const navigate = useNavigate();
     const cartContext = useCart();
     const [isHovered, setIsHovered] = useState(false);
     
@@ -31,30 +33,51 @@ const ProductCard = ({ product, imageSrc }) => {
     const cartItem = cart?.items?.find(item => item.product._id === product._id);
     const quantity = cartItem ? cartItem.quantity : 0;
     
+    const handleProductClick = () => {
+        console.log('Navigating to product:', product._id);
+        navigate(`/products/${product._id}`);
+    };
+    
     return (
-        <Grid item xs={12} sm={6} md={4} lg={3}>
+        <Grid item xs={12} sm={6} md={4} lg={3} onClick={handleProductClick}>
             <Card
+                onClick={handleProductClick}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
                 sx={{
                     height: "100%",
+                    width: "fit-content",
+                    maxWidth: 300,
                     borderRadius: 3,
                     boxShadow: "3px " + colors.shadow,
                     display: "flex",
                     flexDirection: "column",
                     position: "relative",
                     bgcolor: colors.backgroundSecondary,
+                    cursor: 'pointer',
+                    transition: 'transform 0.2s ease',
+                    '&:hover': {
+                        transform: 'translateY(-4px)',
+                    },
                 }}
             >
-                <CardMedia
-                    component="img"
-                    height="180"
-                    image={imageSrc}
-                    alt={product.name}
-                    sx={{ objectFit: "cover", width: "100%" }}
-                />
+                <Box sx={{ height: "180px", display: "flex", alignItems: "center", justifyContent: "center", bgcolor: colors.background }}>
+                    <CardMedia
+                        component="img"
+                        image={imageSrc}
+                        alt={product.name}
+                        onClick={handleProductClick}
+                        sx={{ 
+                            width: "100%",
+                            maxWidth: "200px", 
+                            maxHeight: "180px", 
+                            objectFit: "contain", 
+                            cursor: 'pointer' 
+                        }}
+                    />
+                </Box>
 
-                <CardContent sx={{ flexGrow: 1, color: colors.secondary }}>
+                <CardContent onClick={handleProductClick} sx={{ flexGrow: 1, color: colors.secondary, cursor: 'pointer' }}>
                     <Typography variant="h6" fontWeight="bold">
                         {product.name}
                     </Typography>
@@ -92,7 +115,10 @@ const ProductCard = ({ product, imageSrc }) => {
                                 bgcolor: colors.button,
                                 color: colors.backgroundSecondary
                             }}
-                            onClick={() => addItem(product)}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                addItem(product);
+                            }}
                         >
                             add to cart
                         </Button>
@@ -113,7 +139,10 @@ const ProductCard = ({ product, imageSrc }) => {
                         >
                             <IconButton
                                 color={colors.secondary}
-                                onClick={() => removeItem(product._id)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    removeItem(product._id);
+                                }}
                                 sx={{
                                     border: "1px solid",
                                     color: colors.backgroundSecondary,
@@ -134,7 +163,10 @@ const ProductCard = ({ product, imageSrc }) => {
                             </Typography>
                             <IconButton
                                 color={colors.secondary}
-                                onClick={() => addItem(product)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    addItem(product);
+                                }}
                                 sx={{
                                     border: "1px solid",
                                     color: colors.backgroundSecondary,

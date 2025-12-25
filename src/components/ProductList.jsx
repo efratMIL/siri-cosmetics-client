@@ -15,6 +15,8 @@ import ProductCard from "./ProductCard";
 import { colors } from "../context/globals";
 import { useLoadingSignal } from "../hooks/showLoadingSignale";
 
+import { API_BASE_URL } from "../context/globals";
+
 export default function ProductList() {
     const [products, setProducts] = useState([]);
     const [error, setError] = useState(null);
@@ -25,7 +27,7 @@ export default function ProductList() {
         setError(null);
 
         try {
-            const res = await fetch("http://localhost:8080/api/products");
+            const res = await fetch(`${API_BASE_URL}/api/products`);
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             const data = await res.json();
 
@@ -62,7 +64,7 @@ export default function ProductList() {
                 {products.map((product) => {
                     // נבנה את הכתובת המלאה של התמונה
                     const imageSrc = product.imageUrl
-                        ? `http://localhost:8080/${product.imageUrl}`
+                        ? `${API_BASE_URL}/${product.imageUrl}`
                         : "https://via.placeholder.com/300x300?text=Product";
                     return (<ProductCard key={product._id} product={product} imageSrc={imageSrc} />);
                 })}

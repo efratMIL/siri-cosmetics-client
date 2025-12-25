@@ -10,6 +10,8 @@ import {
   Box,
 } from "@mui/material";
 import { colors, fonts } from "../context/globals";
+import { useSnackbar } from "../hooks/useSnackbar";
+import SnackbarNotification from "./SnackbarNotification";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
@@ -28,6 +30,7 @@ export default function AppointmentDetailsDialog({
   onCancelSuccess, // callback(updatedAppointment) from parent
 }) {
   const [loading, setLoading] = useState(false);
+  const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
   if (!appointment) {
     return (
@@ -73,11 +76,11 @@ export default function AppointmentDetailsDialog({
         onCancelSuccess(json.data || json);
       }
 
-      alert("Your appointment has been canceled.");
+      showSnackbar("Appointment canceled successfully", "success");
       onClose();
     } catch (err) {
       console.error("Cancel appointment error:", err);
-      alert(err.message || "Error canceling appointment");
+      showSnackbar(err.message || "Error canceling appointment", "error");
     } finally {
       setLoading(false);
     }
@@ -176,6 +179,7 @@ export default function AppointmentDetailsDialog({
             {loading ? "Canceling..." : "Cancel Appointment"}
           </Button>
         )}
+        <SnackbarNotification snackbar={snackbar} onClose={closeSnackbar} />
       </DialogActions>
     </Dialog>
   );

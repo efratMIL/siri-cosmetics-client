@@ -23,6 +23,8 @@ import { useLoadingSignal } from "../hooks/showLoadingSignale";
 import EditProductDialog from "../components/EditProductDialog";
 import { colors } from "../context/globals";
 import { API_BASE_URL } from "../context/globals";
+import { useSnackbar } from "../hooks/useSnackbar";
+import SnackbarNotification from "../components/SnackbarNotification";
 
 export default function SingleProduct() {
     const { id } = useParams();
@@ -35,6 +37,7 @@ export default function SingleProduct() {
     const [editDialogOpen, setEditDialogOpen] = useState(false);
     const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -74,15 +77,14 @@ export default function SingleProduct() {
 
             if (!res.ok) {
                 const err = await res.json().catch(() => ({}));
-                window.alert(err.message || "Failed to delete product");
+                showSnackbar(err.message || "Failed to delete product", "error");
                 return;
             }
-
-            window.alert("Product deleted successfully");
+            showSnackbar("Product deleted successfully", "success");
             navigate('/products');
         } catch (err) {
             console.error("Error deleting product:", err);
-            window.alert("Error deleting product");
+            showSnackbar("Error deleting product", "error");
         } finally {
             setDeleting(false);
         }
@@ -368,7 +370,9 @@ export default function SingleProduct() {
                     >
                         {deleting ? <CircularProgress size={20} /> : "Delete"}
                     </Button>
+                    <SnackbarNotification snackbar={snackbar} onClose={closeSnackbar} />
                 </DialogActions>
+
             </Dialog>
         </Container>
         </>

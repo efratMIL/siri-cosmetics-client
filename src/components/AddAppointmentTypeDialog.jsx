@@ -8,6 +8,8 @@ import {
   Button,
 } from "@mui/material";
 import { colors } from "../context/globals";
+import { useSnackbar } from "../hooks/useSnackbar";
+import SnackbarNotification from "./SnackbarNotification";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 
@@ -18,6 +20,7 @@ export default function AddAppointmentTypeDialog({ open, onClose, onSuccess }) {
     price: "",
     durationMinutes: "",
   });
+  const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
   async function handleAddAppointmentType() {
     if (
@@ -25,7 +28,7 @@ export default function AddAppointmentTypeDialog({ open, onClose, onSuccess }) {
       !newAppointmentType.price ||
       !newAppointmentType.durationMinutes
     ) {
-      window.alert("Please fill in all required fields");
+      showSnackbar("Please fill in all required fields", "error");
       return;
     }
 
@@ -49,7 +52,7 @@ export default function AddAppointmentTypeDialog({ open, onClose, onSuccess }) {
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        window.alert(err.message || "Failed to create appointment type");
+        showSnackbar(err.message || "Failed to create appointment type", "error");
         return;
       }
 
@@ -60,12 +63,12 @@ export default function AddAppointmentTypeDialog({ open, onClose, onSuccess }) {
         price: "",
         durationMinutes: "",
       });
-      window.alert("Appointment type created successfully");
+      showSnackbar("Appointment type added successfully", "success");
       if (onSuccess) onSuccess();
       onClose();
     } catch (err) {
       console.error("Error creating appointment type:", err);
-      window.alert("Error creating appointment type");
+      showSnackbar("Error creating appointment type", "error");
     }
   }
 
@@ -146,6 +149,12 @@ export default function AddAppointmentTypeDialog({ open, onClose, onSuccess }) {
         >
           Add
         </Button>
+        <SnackbarNotification
+          open={snackbar.open}
+          message={snackbar.message}
+          severity={snackbar.severity}
+          onClose={closeSnackbar}
+        />
       </DialogActions>
     </Dialog>
   );

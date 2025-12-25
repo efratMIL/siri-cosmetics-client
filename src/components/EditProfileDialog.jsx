@@ -12,10 +12,13 @@ import {
     Chip,
     FormControl,
     InputLabel,
-    Select
+    Select,
+    shouldSkipGeneratingVar
 } from "@mui/material";
 import { colors, API_BASE_URL } from "../context/globals";
 import ShippingAddressManager from "./ShippingAddressManager";
+import { useSnackbar } from "../hooks/useSnackbar";
+import SnackbarNotification from "./SnackbarNotification";
 
 const SKIN_TYPES = ['normal', 'dry', 'oily', 'combination', 'sensitive'];
 
@@ -32,6 +35,7 @@ export default function EditProfileDialog({ open, onClose, user, token, onSave }
     });
     const [allergyInput, setAllergyInput] = useState('');
     const [treatmentInput, setTreatmentInput] = useState('');
+    const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
     React.useEffect(() => {
         if (open) {
@@ -131,7 +135,7 @@ export default function EditProfileDialog({ open, onClose, user, token, onSave }
             onClose();
         } catch (error) {
             console.error('Error updating profile:', error);
-            alert('Failed to update profile. Please try again.');
+            showSnackbar('Error updating profile', 'error');
         }
     };
 
@@ -305,6 +309,7 @@ export default function EditProfileDialog({ open, onClose, user, token, onSave }
                 >
                     Save
                 </Button>
+                <SnackbarNotification snackbar={snackbar} onClose={closeSnackbar} />
             </DialogActions>
         </Dialog>
     );

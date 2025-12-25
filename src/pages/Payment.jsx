@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { 
-    Box, 
-    Typography, 
-    Paper, 
-    TextField, 
-    Button, 
+import {
+    Box,
+    Typography,
+    Paper,
+    TextField,
+    Button,
     Divider,
     FormControl,
     InputLabel,
@@ -19,6 +19,8 @@ import { useCart } from '../hooks/useCart';
 import CartWindow from '../components/CartWindow';
 import { colors, API_BASE_URL } from '../context/globals';
 import { useAuth } from '../context/AuthContext';
+import { useSnackbar } from '../hooks/useSnackbar';
+import SnackbarNotification from '../components/SnackbarNotification';
 
 export default function Payment() {
     const { cart } = useCart() || { cart: { items: [] } };
@@ -30,6 +32,7 @@ export default function Payment() {
     const [selectedAddressId, setSelectedAddressId] = useState('');
     const items = cart?.items || [];
     const total = items.reduce((sum, it) => sum + (it.product?.price || 0) * it.quantity, 0);
+    const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
     const userShippingAddresses = user?.shippingAddresses || [];
     const hasShippingAddresses = userShippingAddresses.length > 0;
@@ -39,7 +42,7 @@ export default function Payment() {
         if (user) {
             setName(user.name || '');
             setEmail(user.email || '');
-            
+
             // Auto-select default address if exists
             if (hasShippingAddresses) {
                 const defaultAddress = userShippingAddresses.find(addr => addr.isDefault);
@@ -62,7 +65,7 @@ export default function Payment() {
     const handleAddressTypeChange = (e) => {
         const value = e.target.value;
         setUseShippingAddress(value);
-        
+
         if (value === 'saved' && hasShippingAddresses) {
             const defaultAddress = userShippingAddresses.find(addr => addr.isDefault) || userShippingAddresses[0];
             setSelectedAddressId(defaultAddress._id);
@@ -80,43 +83,43 @@ export default function Payment() {
         updateAddressFromSaved(selectedAddress);
     };
 
-   async function handlePayWithPayPal() {
-    try {
-        if (!items.length) {
-            alert("העגלה ריקה");
-            return;
+    async function handlePayWithPayPal() {
+        try {
+            if (!items.length) {
+                showSnackbar("Your cart is empty", "error");
+                return;
+            }
+
+            const response = await fetch(`${API_BASE_URL}/api/orders/checkout`, {
+                method: "POST",
+                credentials: "include", // חשוב אם את משתמשת ב־cookies ל־auth
+                headers: {
+                    "Content-Type": "application/json",
+                    // אם את עדיין על Authorization header במקום cookies:
+                    // "Authorization": "Bearer " + yourToken
+                },
+                body: JSON.stringify({
+                    items,
+                    billingDetails: { name, email, address },
+                }),
+            });
+
+            if (!response.ok) {
+                const err = await response.json().catch(() => ({}));
+                throw new Error(err.message || "Error while creating order");
+            }
+
+            const data = await response.json();
+            console.log("ORDER CREATED:", data.order);
+            showSnackbar("Order created successfully!", "success");
+
+            // פה אפשר לרוקן עגלה / לנווט למסך תודה
+            // navigate("/thank-you");
+        } catch (err) {
+            console.error(err);
+            showSnackbar(err.message || "Error during payment", "error");
         }
-
-        const response = await fetch(`${API_BASE_URL}/api/orders/checkout`, {
-            method: "POST",
-            credentials: "include", // חשוב אם את משתמשת ב־cookies ל־auth
-            headers: {
-                "Content-Type": "application/json",
-                // אם את עדיין על Authorization header במקום cookies:
-                // "Authorization": "Bearer " + yourToken
-            },
-            body: JSON.stringify({
-                items,
-                billingDetails: { name, email, address },
-            }),
-        });
-
-        if (!response.ok) {
-            const err = await response.json().catch(() => ({}));
-            throw new Error(err.message || "Error while creating order");
-        }
-
-        const data = await response.json();
-        console.log("ORDER CREATED:", data.order);
-        alert(`ההזמנה נוצרה בהצלחה! סכום: ₪${data.order.totalAmount}`);
-
-        // פה אפשר לרוקן עגלה / לנווט למסך תודה
-        // navigate("/thank-you");
-    } catch (err) {
-        console.error(err);
-        alert(err.message);
     }
-}
     return (
         <Box sx={{ maxWidth: 1000, mx: 'auto', p: 3 }}>
             <Typography variant="h4" sx={{ mb: 2, color: colors.secondary, fontWeight: 'bold' }}>Checkout</Typography>
@@ -127,7 +130,7 @@ export default function Payment() {
 
                     <TextField fullWidth label="Full name" value={name} onChange={(e) => setName(e.target.value)} sx={{ mb: 2 }} />
                     <TextField fullWidth label="Email" value={email} onChange={(e) => setEmail(e.target.value)} sx={{ mb: 2 }} />
-                    
+
                     {/* Shipping Address Selection */}
                     {hasShippingAddresses && (
                         <FormControl component="fieldset" sx={{ mb: 2, width: '100%' }}>
@@ -136,15 +139,15 @@ export default function Payment() {
                                 value={useShippingAddress}
                                 onChange={handleAddressTypeChange}
                             >
-                                <FormControlLabel 
-                                    value="saved" 
-                                    control={<Radio sx={{ color: colors.primary }} />} 
-                                    label="Use saved address" 
+                                <FormControlLabel
+                                    value="saved"
+                                    control={<Radio sx={{ color: colors.primary }} />}
+                                    label="Use saved address"
                                 />
-                                <FormControlLabel 
-                                    value="custom" 
-                                    control={<Radio sx={{ color: colors.primary }} />} 
-                                    label="Enter custom address" 
+                                <FormControlLabel
+                                    value="custom"
+                                    control={<Radio sx={{ color: colors.primary }} />}
+                                    label="Enter custom address"
                                 />
                             </RadioGroup>
                         </FormControl>
@@ -170,11 +173,11 @@ export default function Payment() {
                         </FormControl>
                     )}
 
-                    <TextField 
-                        fullWidth 
-                        label="Address" 
-                        value={address} 
-                        onChange={(e) => setAddress(e.target.value)} 
+                    <TextField
+                        fullWidth
+                        label="Address"
+                        value={address}
+                        onChange={(e) => setAddress(e.target.value)}
                         sx={{ mb: 2 }}
                         disabled={useShippingAddress === 'saved'}
                         helperText={useShippingAddress === 'saved' ? 'Address auto-filled from saved addresses' : ''}
@@ -198,6 +201,12 @@ export default function Payment() {
                     <CartWindow cart={cart} />
                 </Paper>
             </Box>
+            <SnackbarNotification
+                open={snackbar.open}
+                message={snackbar.message}
+                severity={snackbar.severity}
+                onClose={closeSnackbar}
+            />
         </Box>
     );
 }

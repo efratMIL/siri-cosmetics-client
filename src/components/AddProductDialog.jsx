@@ -12,23 +12,10 @@ import {
   FormControl,
   InputLabel,
 } from "@mui/material";
-import { colors } from "../context/globals";
+import { colors, Product_Categories } from "../context/globals";
 import { API_BASE_URL } from "../context/globals";
 
-const CATEGORIES = [
-  'Skin Care',
-  'Makeup',
-  'Hair Care',
-  'Nail Care',
-  'Body Care',
-  'Facial Treatments',
-  'Hair Removal',
-  'Tools & Accessories',
-  'Men Care',
-  'Organic & Natural',
-  'Kits & Bundles',
-  'Other'
-];
+const CATEGORIES = Product_Categories
 
 // Helper function to format category for display
 const formatCategory = (category) => {
@@ -221,10 +208,10 @@ export default function AddProductDialog({ open, onClose, onSuccess }) {
           onClick={handleAddProduct}
           variant="contained"
           sx={{
-            bgcolor: colors.button,
+            bgcolor: colors.secondary,
             color: colors.backgroundSecondary,
             "&:hover": {
-              bgcolor: colors.secondary,
+              bgcolor: colors.button,
             },
           }}
         >

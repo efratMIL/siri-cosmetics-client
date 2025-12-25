@@ -10,10 +10,17 @@ import {
     Chip,
     IconButton,
     Paper,
+    Dialog,
+    DialogTitle,
+    DialogContent,
+    DialogActions,
+    CircularProgress,
 } from "@mui/material";
-import { Add, Remove, ArrowBack, ShoppingCart } from "@mui/icons-material";
+import { Add, Remove, ArrowBack, ShoppingCart, Edit, Delete } from "@mui/icons-material";
 import { useCart } from "../hooks/useCart";
+import { useAuth } from "../context/AuthContext";
 import { useLoadingSignal } from "../hooks/showLoadingSignale";
+import EditProductDialog from "../components/EditProductDialog";
 import { colors } from "../context/globals";
 import { API_BASE_URL } from "../context/globals";
 
@@ -21,9 +28,13 @@ export default function SingleProduct() {
     const { id } = useParams();
     const navigate = useNavigate();
     const { addItem, removeItem, cart } = useCart();
+    const { user } = useAuth();
     const { showLoading, hideLoading, LoadingComponent } = useLoadingSignal();
     const [product, setProduct] = useState(null);
     const [error, setError] = useState(null);
+    const [editDialogOpen, setEditDialogOpen] = useState(false);
+    const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     useEffect(() => {
         const fetchProduct = async () => {
@@ -44,6 +55,49 @@ export default function SingleProduct() {
 
         fetchProduct();
     }, [id]);
+
+    const handleDeleteProduct = async () => {
+        try {
+            setDeleting(true);
+            const token = localStorage.getItem("token");
+            const res = await fetch(`${API_BASE_URL}/api/products/${id}`, {
+                method: "DELETE",
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
+
+            if (!res.ok) {
+                const err = await res.json().catch(() => ({}));
+                window.alert(err.message || "Failed to delete product");
+                return;
+            }
+
+            window.alert("Product deleted successfully");
+            navigate('/products');
+        } catch (err) {
+            console.error("Error deleting product:", err);
+            window.alert("Error deleting product");
+        } finally {
+            setDeleting(false);
+        }
+    };
+
+    const handleProductUpdated = async () => {
+        try {
+            showLoading();
+            const response = await fetch(`${API_BASE_URL}/api/products/${id}`);
+            if (!response.ok) {
+                throw new Error('Product not found');
+            }
+            const data = await response.json();
+            setProduct(data);
+        } catch (err) {
+            setError(err.message);
+        } finally {
+            hideLoading();
+        }
+    };
 
     if (error || !product) {
         return (
@@ -69,12 +123,49 @@ export default function SingleProduct() {
         <>
             <LoadingComponent />
             <Container sx={{ py: 4 }}>
-            <Button
-                startIcon={<ArrowBack />}
-                onClick={() => navigate('/products')}
-                sx={{ mb: 3, color: colors.secondary }}
-            >
-            </Button>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                <Button
+                    startIcon={<ArrowBack />}
+                    onClick={() => navigate('/products')}
+                    sx={{ color: colors.secondary }}
+                >
+                    Back to Products
+                </Button>
+                {user?.admin && (
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Button
+                            variant="outlined"
+                            startIcon={<Edit />}
+                            onClick={() => setEditDialogOpen(true)}
+                            sx={{
+                                borderColor: colors.secondary,
+                                color: colors.secondary,
+                                '&:hover': {
+                                    borderColor: colors.primary,
+                                    bgcolor: colors.background,
+                                },
+                            }}
+                        >
+                            Edit
+                        </Button>
+                        <Button
+                            variant="outlined"
+                            startIcon={<Delete />}
+                            onClick={() => setDeleteDialogOpen(true)}
+                            sx={{
+                                borderColor: 'error.main',
+                                color: 'error.main',
+                                '&:hover': {
+                                    borderColor: 'error.dark',
+                                    bgcolor: 'error.light',
+                                },
+                            }}
+                        >
+                            Delete
+                        </Button>
+                    </Box>
+                )}
+            </Box>
 
             <Paper elevation={0} sx={{ p: 4, bgcolor: colors.backgroundSecondary, borderRadius: 3 }}>
                 <Grid container spacing={4}>
@@ -146,14 +237,14 @@ export default function SingleProduct() {
                             <Box sx={{ mb: 3 }}>
                                 <Typography variant="body2" sx={{ color: colors.text }}>
                                     <strong>Stock:</strong>{' '}
-                                    <span style={{ color: product.stock > 0 ? 'green' : 'red' }}>
-                                        {product.stock > 0 ? `${product.stock} available` : 'Out of stock'}
+                                    <span style={{ color: (product.inStock || 0) > 0 ? 'green' : 'red' }}>
+                                        {(product.inStock || 0) > 0 ? `${product.inStock} available` : 'Out of stock'}
                                     </span>
                                 </Typography>
                             </Box>
 
                             {/* Add to Cart Section */}
-                            {product.stock > 0 && (
+                            {(product.inStock || 0) > 0 && (
                                 <Box>
                                     {quantity === 0 ? (
                                         <Button
@@ -236,6 +327,39 @@ export default function SingleProduct() {
                     </Grid>
                 </Grid>
             </Paper>
+
+            {/* Edit Product Dialog */}
+            <EditProductDialog
+                open={editDialogOpen}
+                onClose={() => setEditDialogOpen(false)}
+                product={product}
+                onSuccess={handleProductUpdated}
+            />
+
+            {/* Delete Confirmation Dialog */}
+            <Dialog open={deleteDialogOpen} onClose={() => setDeleteDialogOpen(false)}>
+                <DialogTitle sx={{ bgcolor: colors.backgroundSecondary, color: colors.secondary }}>
+                    Delete Product
+                </DialogTitle>
+                <DialogContent sx={{ mt: 2 }}>
+                    <Typography>
+                        Are you sure you want to delete "{product?.name}"? This action cannot be undone.
+                    </Typography>
+                </DialogContent>
+                <DialogActions sx={{ p: 2 }}>
+                    <Button onClick={() => setDeleteDialogOpen(false)} sx={{ color: colors.text }}>
+                        Cancel
+                    </Button>
+                    <Button
+                        onClick={handleDeleteProduct}
+                        variant="contained"
+                        color="error"
+                        disabled={deleting}
+                    >
+                        {deleting ? <CircularProgress size={20} /> : "Delete"}
+                    </Button>
+                </DialogActions>
+            </Dialog>
         </Container>
         </>
     );

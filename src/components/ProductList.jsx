@@ -66,7 +66,14 @@ export default function ProductList() {
                     const imageSrc = product.imageUrl
                         ? `${API_BASE_URL}/${product.imageUrl}`
                         : "https://via.placeholder.com/300x300?text=Product";
-                    return (<ProductCard key={product._id} product={product} imageSrc={imageSrc} />);
+                    return (
+                        <ProductCard 
+                            key={product._id} 
+                            product={product} 
+                            imageSrc={imageSrc}
+                            onProductUpdated={fetchProducts}
+                        />
+                    );
                 })}
             </Grid>
             <LoadingComponent />

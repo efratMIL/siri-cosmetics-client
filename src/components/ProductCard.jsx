@@ -104,7 +104,24 @@ const ProductCard = ({ product, imageSrc }) => {
                         pointerEvents: isHovered ? "auto" : "none",
                     }}
                 >
-                    {quantity === 0 ? (
+                    {product.inStock === 0 ? (
+                        <Box
+                            sx={{
+                                width: "100%",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                backgroundColor: colors.backgroundSecondary,
+                                color: "red",
+                                padding: 1.5,
+                                borderRadius: 2,
+                            }}
+                        >
+                            <Typography variant="h6" fontWeight="bold">
+                                Out of Stock
+                            </Typography>
+                        </Box>
+                    ) : quantity === 0 ? (
                         <Button
                             fullWidth
                             variant="contained"

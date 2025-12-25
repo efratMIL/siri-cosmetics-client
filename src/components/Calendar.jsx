@@ -87,7 +87,12 @@ export default function Calendar({
 
   useEffect(() => {
     // Fetch booked days for the current month
-    fetch(`${API_BASE}/api/appointments/fully-booked-days?month=${viewMonth}&year=${viewYear}`)
+    const token = localStorage.getItem('token');
+    fetch(`${API_BASE}/api/appointments/fully-booked-days?month=${viewMonth}&year=${viewYear}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
       .then((res) => res.json())
       .then((data) => {
         const bookedMap = new Map();

@@ -39,10 +39,16 @@ export default function ViewAppointments() {
 
   async function loadAvailableTimes(date) {
     console.log("Loading available times for date:", date);
+    const token = localStorage.getItem('token');
     return fetch(
       `${API_BASE}/api/appointments/available-time-slots?date=${encodeURIComponent(
         date.toISOString()
-      )}`
+      )}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
     )
       .then((res) => res.json())
       .then((json) => {
@@ -77,7 +83,12 @@ export default function ViewAppointments() {
   useEffect(() => {
     async function loadTypes() {
       try {
-        const res = await fetch(`${API_BASE}/api/appointment-types`);
+        const token = localStorage.getItem('token');
+        const res = await fetch(`${API_BASE}/api/appointment-types`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
         const json = await res.json();
         // server returns { message, count, data }
         setAppointmentTypes(json.data || []);
@@ -114,7 +125,12 @@ export default function ViewAppointments() {
         )}&userId=${userId}`;
       }
 
-      const res = await fetch(url);
+      const token = localStorage.getItem('token');
+      const res = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
       const json = await res.json();
       const items = json.data || [];
 
@@ -167,9 +183,13 @@ export default function ViewAppointments() {
         date: appointmentDate.toISOString(),
       };
 
+      const token = localStorage.getItem('token');
       const postRes = await fetch(`${API_BASE}/api/appointments`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(body),
       });
 

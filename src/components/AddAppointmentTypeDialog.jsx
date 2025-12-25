@@ -37,9 +37,13 @@ export default function AddAppointmentTypeDialog({ open, onClose, onSuccess }) {
         durationMinutes: parseInt(newAppointmentType.durationMinutes),
       };
 
+      const token = localStorage.getItem('token');
       const res = await fetch(`${API_BASE}/api/appointment-types`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(body),
       });
 

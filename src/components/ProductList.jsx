@@ -27,7 +27,12 @@ export default function ProductList() {
         setError(null);
 
         try {
-            const res = await fetch(`${API_BASE_URL}/api/products`);
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE_URL}/api/products`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             const data = await res.json();
 

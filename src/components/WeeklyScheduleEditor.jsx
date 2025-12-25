@@ -19,7 +19,12 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
 
     async function loadSchedule() {
         try {
-            const res = await fetch(`${API_BASE}/api/clinic-schedule/basic`);
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/api/clinic-schedule/basic`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
             const json = await res.json();
             const scheduleData = json.data || [];
             
@@ -89,12 +94,16 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
     async function handleSave() {
         try {
             // Save each day's schedule
+            const token = localStorage.getItem('token');
             for (const day of schedule) {
                 console.log('Saving day:', day.dayOfWeek, 'with slots:', day.timeSlots);
                 
                 const response = await fetch(`${API_BASE}/api/clinic-schedule/basic`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 
+                        'Content-Type': 'application/json',
+                        Authorization: `Bearer ${token}`,
+                    },
                     body: JSON.stringify({
                         dayOfWeek: day.dayOfWeek,
                         timeSlots: day.timeSlots

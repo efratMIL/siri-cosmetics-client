@@ -80,8 +80,14 @@ export default function AdminAppointments() {
     setLoading(true);
     try {
       // includeUsers=true -> BL + DL will populate userId
+      const token = localStorage.getItem('token');
       const res = await fetch(
-        `${API_BASE}/api/appointments?includeUsers=true`
+        `${API_BASE}/api/appointments?includeUsers=true`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
       const json = await res.json();
       setAppointments(json.data || []);
@@ -128,10 +134,21 @@ export default function AdminAppointments() {
   // Status updates
   // =========================
   async function updateStatus(id, newStatus, successMsg) {
+    console.log(`Updating status for ${id} to ${newStatus}`);
     try {
+      const token = localStorage.getItem('token');
+      console.log("Token from localStorage:", token);
+      console.log("Sending request to:", `${API_BASE}/api/appointments/${id}`);
+      console.log("Headers:", {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      });
       const res = await fetch(`${API_BASE}/api/appointments/${id}`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ status: newStatus }),
       });
 
@@ -164,8 +181,13 @@ export default function AdminAppointments() {
 
   async function cancelAppointment(id) {
     try {
+      const token = localStorage.getItem('token');
       const res = await fetch(`${API_BASE}/api/appointments/${id}/cancel`, {
         method: "PATCH",
+        headers: { 
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
       });
       const json = await res.json().catch(() => ({}));
 
@@ -224,11 +246,15 @@ export default function AdminAppointments() {
     newDate.setHours(hours, minutes, 0, 0);
 
     try {
+      const token = localStorage.getItem('token');
       const res = await fetch(
         `${API_BASE}/api/appointments/${editTarget._id}`,
         {
           method: "PUT",
-          headers: { "Content-Type": "application/json" },
+          headers: { 
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
           body: JSON.stringify({ date: newDate.toISOString() }),
         }
       );

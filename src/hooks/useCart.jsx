@@ -35,9 +35,13 @@ function useProvideCart(userId) {
     const saveCartToServer = () => {
         if (!userId || !cart.items.length) return;
         const cartForDb = cart.items.map(item => ({ id: item.product._id, quantity: item.quantity }));
+        const token = localStorage.getItem('token');
         fetch("/api/cart/save", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: { 
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
             body: JSON.stringify({ userId, cartForDb }),
         }).catch(err => console.error("Failed to save cart:", err));
     };

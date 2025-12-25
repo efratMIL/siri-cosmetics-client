@@ -40,7 +40,12 @@ export default function SingleProduct() {
         const fetchProduct = async () => {
             try {
                 showLoading();
-                const response = await fetch(`${API_BASE_URL}/api/products/${id}`);
+                const token = localStorage.getItem('token');
+                const response = await fetch(`${API_BASE_URL}/api/products/${id}`, {
+                    headers: {
+                        Authorization: `Bearer ${token}`,
+                    },
+                });
                 if (!response.ok) {
                     throw new Error('Product not found');
                 }
@@ -86,7 +91,12 @@ export default function SingleProduct() {
     const handleProductUpdated = async () => {
         try {
             showLoading();
-            const response = await fetch(`${API_BASE_URL}/api/products/${id}`);
+            const token = localStorage.getItem('token');
+            const response = await fetch(`${API_BASE_URL}/api/products/${id}`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
             if (!response.ok) {
                 throw new Error('Product not found');
             }

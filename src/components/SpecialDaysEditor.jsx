@@ -23,7 +23,12 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
         try {
             console.log('Fetching special days from server...');
             
-            const res = await fetch(`${API_BASE}/api/clinic-schedule/special-days`);
+            const token = localStorage.getItem('token');
+            const res = await fetch(`${API_BASE}/api/clinic-schedule/special-days`, {
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
+            });
             const json = await res.json();
             
             console.log('Response from server:', json);
@@ -41,8 +46,12 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
 
     async function handleDeleteSpecialHour(date) {
         try {
+            const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/api/clinic-schedule/special-hours/${encodeURIComponent(date)}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
             });
 
             if (!res.ok) {
@@ -59,8 +68,12 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
 
     async function handleDeleteClosedDay(date) {
         try {
+            const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/api/clinic-schedule/closed-days/${encodeURIComponent(date)}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: {
+                    Authorization: `Bearer ${token}`,
+                },
             });
 
             if (!res.ok) {
@@ -82,9 +95,13 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
         }
 
         try {
+            const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/api/clinic-schedule/special-hours`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
                 body: JSON.stringify({
                     date: newSpecialHour.date,
                     timeSlots: newSpecialHour.timeSlots,
@@ -114,9 +131,13 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
         }
 
         try {
+            const token = localStorage.getItem('token');
             const res = await fetch(`${API_BASE}/api/clinic-schedule/closed-days`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${token}`,
+                },
                 body: JSON.stringify({
                     date: newClosedDay.date,
                     reason: newClosedDay.reason

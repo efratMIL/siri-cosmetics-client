@@ -150,9 +150,7 @@ export default function AddAppointmentTypeDialog({ open, onClose, onSuccess }) {
           Add
         </Button>
         <SnackbarNotification
-          open={snackbar.open}
-          message={snackbar.message}
-          severity={snackbar.severity}
+          snackbar={snackbar}
           onClose={closeSnackbar}
         />
       </DialogActions>

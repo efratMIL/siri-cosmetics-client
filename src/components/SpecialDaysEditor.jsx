@@ -341,9 +341,7 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
                 </Button>
             </DialogActions>   
             <SnackbarNotification
-                open={snackbar.open}
-                message={snackbar.message}
-                severity={snackbar.severity}
+                snackbar={snackbar}
                 onClose={closeSnackbar}
             />
         </Dialog>

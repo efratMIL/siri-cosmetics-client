@@ -15,6 +15,8 @@ import {
     FormControlLabel,
     FormLabel
 } from '@mui/material';
+import { ArrowBack } from '@mui/icons-material';
+import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import CartWindow from '../components/CartWindow';
 import { colors, API_BASE_URL } from '../context/globals';
@@ -23,6 +25,7 @@ import { useSnackbar } from '../hooks/useSnackbar';
 import SnackbarNotification from '../components/SnackbarNotification';
 
 export default function Payment() {
+    const navigate = useNavigate();
     const { cart } = useCart() || { cart: { items: [] } };
     const { user } = useAuth();
     const [name, setName] = useState('');
@@ -122,7 +125,24 @@ export default function Payment() {
     }
     return (
         <Box sx={{ maxWidth: 1000, mx: 'auto', p: 3 }}>
-            <Typography variant="h4" sx={{ mb: 2, color: colors.secondary, fontWeight: 'bold' }}>Checkout</Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                <Button
+                    startIcon={<ArrowBack />}
+                    onClick={() => navigate('/products')}
+                    sx={{ 
+                        color: colors.secondary,
+                        mr: 2,
+                        '&:hover': {
+                            bgcolor: colors.background,
+                        }
+                    }}
+                >
+                    Back to Shopping
+                </Button>
+                <Typography variant="h4" sx={{ color: colors.secondary, fontWeight: 'bold' }}>
+                    Checkout
+                </Typography>
+            </Box>
 
             <Box sx={{ display: 'flex', gap: 3, flexDirection: { xs: 'column', md: 'row' } }}>
                 <Paper sx={{ flex: 1, p: 3, bgcolor: colors.backgroundSecondary }} elevation={2}>
@@ -202,9 +222,7 @@ export default function Payment() {
                 </Paper>
             </Box>
             <SnackbarNotification
-                open={snackbar.open}
-                message={snackbar.message}
-                severity={snackbar.severity}
+                snackbar={snackbar}
                 onClose={closeSnackbar}
             />
         </Box>

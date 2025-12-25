@@ -67,9 +67,9 @@ const ProductCard = ({ product, imageSrc }) => {
                         onClick={handleProductClick}
                         sx={{ 
                             width: "100%",
-                            maxWidth: "200px", 
+                            maxWidth: 300, 
                             maxHeight: "180px", 
-                            objectFit: "contain", 
+                            objectFit: "cover", 
                             cursor: 'pointer' 
                         }}
                     />

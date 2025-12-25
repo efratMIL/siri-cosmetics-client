@@ -20,6 +20,7 @@ import Payment from "./pages/Payment";
 import ViewAppointments from "./pages/ViewAppointments";
 import AdminAppointments from "./pages/AdminAppointments";
 import About from "./pages/About";
+import OrderHistory from "./pages/OrderHistory";
 
 const theme = createTheme({
     typography: {
@@ -65,6 +66,7 @@ export default function App() {
                                     <Route path="/profile" element={<Profile />} />
                                     <Route path="/dashboard" element={<Dashboard />} />
                                     <Route path="/about" element={<About />} />
+                                    <Route path="/order-history" element={<OrderHistory />} />
                                 </Routes>
                             </CartProvider>
                         </Box>

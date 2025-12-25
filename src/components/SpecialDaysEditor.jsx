@@ -3,6 +3,8 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typogra
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import { colors } from '../context/globals';
+import { useSnackbar } from '../hooks/useSnackbar';
+import SnackbarNotification from '../components/SnackbarNotification';
 
 export default function SpecialDaysEditor({ open, onClose, onSave }) {
     const [tabValue, setTabValue] = useState(0);
@@ -12,6 +14,7 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
     const [newSpecialHour, setNewSpecialHour] = useState({ date: '', reason: '', timeSlots: [{ from: '09:00', to: '17:00' }] });
     const [newClosedDay, setNewClosedDay] = useState({ date: '', reason: '' });
     const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
+    const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
     useEffect(() => {
         if (open) {
@@ -59,10 +62,10 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
             }
 
             setSpecialHours(prev => prev.filter(sh => sh.date !== date));
-            window.alert('Special hours deleted successfully');
+            showSnackbar('Special hours deleted successfully', 'success');
         } catch (err) {
             console.error('Error deleting special hours:', err);
-            window.alert('Error deleting special hours');
+            showSnackbar('Error deleting special hours', 'error');
         }
     }
 
@@ -81,16 +84,16 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
             }
 
             setClosedDays(prev => prev.filter(cd => cd.date !== date));
-            window.alert('Closed day deleted successfully');
+            showSnackbar('Closed day deleted successfully', 'success');
         } catch (err) {
             console.error('Error deleting closed day:', err);
-            window.alert('Error deleting closed day');
+            showSnackbar('Error deleting closed day', 'error');
         }
     }
 
     async function handleAddSpecialHour() {
         if (!newSpecialHour.date) {
-            window.alert('Please select a date');
+            showSnackbar('Please select a date', 'warning');
             return;
         }
 
@@ -117,16 +120,16 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
             const result = await res.json();
             setSpecialHours(prev => [...prev, result.data]);
             setNewSpecialHour({ date: '', reason: '', timeSlots: [{ from: '09:00', to: '17:00' }] });
-            window.alert('Special hours added successfully');
+            showSnackbar('Special hours added successfully', 'success');
         } catch (err) {
             console.error('Error adding special hours:', err);
-            window.alert('Error adding special hours: ' + err.message);
+            showSnackbar('Error adding special hours: ' + err.message, 'error');
         }
     }
 
     async function handleAddClosedDay() {
         if (!newClosedDay.date) {
-            window.alert('Please select a date');
+            showSnackbar('Please select a date', 'warning');
             return;
         }
 
@@ -152,10 +155,10 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
             const result = await res.json();
             setClosedDays(prev => [...prev, result.data]);
             setNewClosedDay({ date: '', reason: '' });
-            window.alert('Closed day added successfully');
+            showSnackbar('Closed day added successfully', 'success');
         } catch (err) {
             console.error('Error adding closed day:', err);
-            window.alert('Error adding closed day: ' + err.message);
+            showSnackbar('Error adding closed day: ' + err.message, 'error');
         }
     }
 
@@ -336,7 +339,13 @@ export default function SpecialDaysEditor({ open, onClose, onSave }) {
                 <Button onClick={() => { onSave(); onClose(); }} variant="contained" sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}>
                     Done
                 </Button>
-            </DialogActions>
+            </DialogActions>   
+            <SnackbarNotification
+                open={snackbar.open}
+                message={snackbar.message}
+                severity={snackbar.severity}
+                onClose={closeSnackbar}
+            />
         </Dialog>
     );
 }

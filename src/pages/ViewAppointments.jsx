@@ -17,6 +17,8 @@ import AppointmentTypeList from "../components/AppointmentTypeList";
 import AppointmentDetailsDialog from "../components/AppointmentDetailsDialog";
 import AppointmentCard from "../components/AppointmentCard";
 import { useLoadingSignal } from "../hooks/showLoadingSignale";
+import { useSnackbar } from "../hooks/useSnackbar";
+import SnackbarNotification from "../components/SnackbarNotification";
 
 const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8080";
 const ACTIVE_STATUSES = ["active", "scheduled"];
@@ -28,6 +30,7 @@ export default function ViewAppointments() {
   const [selectedTime, setSelectedTime] = useState(null);
   const [baseAvailableTimes, setBaseAvailableTimes] = useState([]);
   const { user } = useAuth();
+  const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
   const { showLoading, hideLoading, LoadingComponent } = useLoadingSignal();
 
@@ -152,22 +155,22 @@ export default function ViewAppointments() {
   // =========================
   async function handleBook() {
     if (!user) {
-      window.alert("Please login to book an appointment");
+      showSnackbar("Please login to book an appointment", "warning");
       return;
     }
 
     if (!selectedType) {
-      window.alert("Please select an appointment type");
+      showSnackbar("Please select an appointment type", "warning");
       return;
     }
 
     if (!selected) {
-      window.alert("Please select a date");
+      showSnackbar("Please select a date", "warning");
       return;
     }
 
     if (!selectedTime) {
-      window.alert("Please select a time");
+      showSnackbar("Please select a time", "warning");
       return;
     }
 
@@ -195,13 +198,13 @@ export default function ViewAppointments() {
 
       if (!postRes.ok) {
         const err = await postRes.json().catch(() => ({}));
-        window.alert(err.message || "Failed to create appointment");
+        showSnackbar(err.message || "Failed to create appointment", "error");
         return;
       }
 
       await postRes.json();
       setBaseAvailableTimes(b => b.filter(t => t !== selectedTime));
-      window.alert("Appointment booked successfully");
+      showSnackbar("Appointment booked successfully", "success");
 
       // refresh appointments + calendar
       await loadAppointments();
@@ -210,7 +213,7 @@ export default function ViewAppointments() {
       setSelectedType(null);
     } catch (err) {
       console.error("Booking error", err);
-      window.alert("Error booking appointment");
+      showSnackbar("Error booking appointment", "error");
     }
   }
 
@@ -319,6 +322,7 @@ export default function ViewAppointments() {
           await loadAppointments();
         }}
       />
+      <SnackbarNotification snackbar={snackbar} onClose={closeSnackbar} />
       <LoadingComponent />
     </Box>
   );

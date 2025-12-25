@@ -14,6 +14,8 @@ import {
 } from "@mui/material";
 import { colors, Product_Categories } from "../context/globals";
 import { API_BASE_URL } from "../context/globals";
+import { useSnackbar } from "../hooks/useSnackbar";
+import SnackbarNotification from "./SnackbarNotification";
 
 const CATEGORIES = Product_Categories
 
@@ -26,6 +28,7 @@ const formatCategory = (category) => {
 };
 
 export default function EditProductDialog({ open, onClose, product, onSuccess }) {
+  const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
   const [editedProduct, setEditedProduct] = useState({
     name: "",
     description: "",
@@ -61,7 +64,7 @@ export default function EditProductDialog({ open, onClose, product, onSuccess })
       !editedProduct.category ||
       editedProduct.inStock === ""
     ) {
-      window.alert("Please fill in all required fields");
+      showSnackbar("Please fill in all required fields", "warning");
       return;
     }
 
@@ -88,17 +91,17 @@ export default function EditProductDialog({ open, onClose, product, onSuccess })
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        window.alert(err.message || "Failed to update product");
+        showSnackbar(err.message || "Failed to update product", "error");
         return;
       }
 
       await res.json();
-      window.alert("Product updated successfully");
+      showSnackbar("Product updated successfully", "success");
       if (onSuccess) onSuccess();
-      onClose();
+      setTimeout(() => onClose(), 1000);
     } catch (err) {
       console.error("Error updating product:", err);
-      window.alert("Error updating product");
+      showSnackbar("Error updating product", "error");
     }
   }
 
@@ -216,6 +219,7 @@ export default function EditProductDialog({ open, onClose, product, onSuccess })
           Update Product
         </Button>
       </DialogActions>
+      <SnackbarNotification snackbar={snackbar} onClose={closeSnackbar} />
     </Dialog>
   );
 }

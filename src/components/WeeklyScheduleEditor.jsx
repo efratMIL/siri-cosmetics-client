@@ -3,6 +3,8 @@ import { Dialog, DialogTitle, DialogContent, DialogActions, Button, Box, Typogra
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { colors } from '../context/globals';
+import { useSnackbar } from '../hooks/useSnackbar';
+import SnackbarNotification from './SnackbarNotification';
 
 const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -10,6 +12,7 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
     const [schedule, setSchedule] = useState([]);
     const [loading, setLoading] = useState(true);
     const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8080';
+    const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
 
     useEffect(() => {
         if (open) {
@@ -27,7 +30,7 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
             });
             const json = await res.json();
             const scheduleData = json.data || [];
-            
+
             // Initialize schedule for all days (0-6) - always show all days
             const fullSchedule = daysOfWeek.map((day, index) => {
                 const existing = scheduleData.find(s => s.dayOfWeek === index);
@@ -37,7 +40,7 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
                     timeSlots: existing?.timeSlots || []
                 };
             });
-            
+
             setSchedule(fullSchedule);
         } catch (err) {
             console.error('Error loading schedule:', err);
@@ -97,10 +100,10 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
             const token = localStorage.getItem('token');
             for (const day of schedule) {
                 console.log('Saving day:', day.dayOfWeek, 'with slots:', day.timeSlots);
-                
+
                 const response = await fetch(`${API_BASE}/api/clinic-schedule/basic`, {
                     method: 'PUT',
-                    headers: { 
+                    headers: {
                         'Content-Type': 'application/json',
                         Authorization: `Bearer ${token}`,
                     },
@@ -119,13 +122,12 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
                 const result = await response.json();
                 console.log('Successfully saved day:', day.dayOfWeek, result);
             }
-            
-            window.alert('Weekly schedule updated successfully');
+            showSnackbar('Schedule saved successfully', 'success');
             onSave();
             onClose();
         } catch (err) {
             console.error('Error saving schedule:', err);
-            window.alert('Error saving schedule: ' + err.message);
+            showSnackbar('Error saving schedule: ' + err.message, 'error');
         }
     }
 
@@ -145,7 +147,7 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
                                     <Typography variant="h6" sx={{ color: colors.secondary, fontWeight: 'bold' }}>
                                         {day.dayName}
                                     </Typography>
-                                    <Button 
+                                    <Button
                                         onClick={() => addTimeSlot(dayIndex)}
                                         size="small"
                                         startIcon={<AddIcon />}
@@ -155,7 +157,7 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
                                         Add Time Slot
                                     </Button>
                                 </Box>
-                                
+
                                 <Box sx={{ ml: 2, mt: 2 }}>
                                     {day.timeSlots.length === 0 ? (
                                         <Typography variant="body2" sx={{ color: colors.text, fontStyle: 'italic', py: 2 }}>
@@ -163,12 +165,12 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
                                         </Typography>
                                     ) : (
                                         day.timeSlots.map((slot, slotIndex) => (
-                                            <Box 
-                                                key={slotIndex} 
-                                                sx={{ 
-                                                    display: 'flex', 
-                                                    alignItems: 'center', 
-                                                    gap: 2, 
+                                            <Box
+                                                key={slotIndex}
+                                                sx={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: 2,
                                                     mb: 2,
                                                     p: 2,
                                                     bgcolor: '#f5f5f5',
@@ -194,7 +196,7 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
                                                     sx={{ width: 150 }}
                                                     InputLabelProps={{ shrink: true }}
                                                 />
-                                                <IconButton 
+                                                <IconButton
                                                     onClick={() => removeTimeSlot(dayIndex, slotIndex)}
                                                     size="small"
                                                     sx={{ color: 'error.main', ml: 'auto' }}
@@ -216,14 +218,15 @@ export default function WeeklyScheduleEditor({ open, onClose, onSave }) {
                 <Button onClick={onClose} sx={{ color: colors.text }}>
                     Cancel
                 </Button>
-                <Button 
-                    onClick={handleSave} 
-                    variant="contained" 
+                <Button
+                    onClick={handleSave}
+                    variant="contained"
                     sx={{ bgcolor: colors.secondary, color: colors.backgroundSecondary }}
                     disabled={loading}
                 >
                     Save
                 </Button>
+                <SnackbarNotification snackbar={snackbar} onClose={closeSnackbar} />
             </DialogActions>
         </Dialog>
     );

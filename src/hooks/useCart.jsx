@@ -77,5 +77,10 @@ function useProvideCart(userId) {
         });
     };
 
-    return { cart, addItem, removeItem, saveCartToServer };
+    const clearCart = () => {
+        setCart({ items: [] });
+        localStorage.setItem("cart", JSON.stringify({ items: [] }));
+    };
+
+    return { cart, addItem, removeItem, clearCart, saveCartToServer };
 }

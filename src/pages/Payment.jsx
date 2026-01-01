@@ -15,10 +15,11 @@ import {
     FormControlLabel,
     FormLabel
 } from '@mui/material';
-import { ArrowBack } from '@mui/icons-material';
+import { ArrowBack, CreditCard } from '@mui/icons-material';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import CartWindow from '../components/CartWindow';
+import CreditCardDialog from '../components/CreditCardDialog';
 import { colors, API_BASE_URL } from '../context/globals';
 import { useAuth } from '../context/AuthContext';
 import { useSnackbar } from '../hooks/useSnackbar';
@@ -26,16 +27,18 @@ import SnackbarNotification from '../components/SnackbarNotification';
 
 export default function Payment() {
     const navigate = useNavigate();
-    const { cart } = useCart() || { cart: { items: [] } };
+    const { cart, clearCart } = useCart() || { cart: { items: [] }, clearCart: () => {} };
     const { user } = useAuth();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [address, setAddress] = useState('');
     const [useShippingAddress, setUseShippingAddress] = useState('custom');
     const [selectedAddressId, setSelectedAddressId] = useState('');
-    const items = cart?.items || [];
-    const total = items.reduce((sum, it) => sum + (it.product?.price || 0) * it.quantity, 0);
+    const total = cart?.items.reduce((sum, it) => sum + (it.product?.price || 0) * it.quantity, 0) || 0;
     const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
+
+    // Credit Card Dialog State
+    const [creditCardDialogOpen, setCreditCardDialogOpen] = useState(false);
 
     const userShippingAddresses = user?.shippingAddresses || [];
     const hasShippingAddresses = userShippingAddresses.length > 0;
@@ -88,22 +91,22 @@ export default function Payment() {
 
     async function handlePayWithPayPal() {
         try {
-            if (!items.length) {
+            if (!cart?.items.length) {
                 showSnackbar("Your cart is empty", "error");
                 return;
             }
 
             const response = await fetch(`${API_BASE_URL}/api/orders/checkout`, {
                 method: "POST",
-                credentials: "include", // חשוב אם את משתמשת ב־cookies ל־auth
+                credentials: "include",
                 headers: {
                     "Content-Type": "application/json",
-                    // אם את עדיין על Authorization header במקום cookies:
-                    // "Authorization": "Bearer " + yourToken
+                    "Authorization": `Bearer ${localStorage.getItem('token')}`,
                 },
                 body: JSON.stringify({
-                    items,
+                    items: cart?.items || [],
                     billingDetails: { name, email, address },
+                    
                 }),
             });
 
@@ -114,6 +117,7 @@ export default function Payment() {
 
             const data = await response.json();
             console.log("ORDER CREATED:", data.order);
+            clearCart(); // Clear cart from state and localStorage
             showSnackbar("Order created successfully!", "success");
 
             // פה אפשר לרוקן עגלה / לנווט למסך תודה
@@ -123,6 +127,29 @@ export default function Payment() {
             showSnackbar(err.message || "Error during payment", "error");
         }
     }
+
+    const handleOpenCreditCardDialog = () => {
+        if (!cart?.items?.length) {
+            showSnackbar("Your cart is empty", "error");
+            return;
+        }
+        setCreditCardDialogOpen(true);
+    };
+
+    const handleCloseCreditCardDialog = () => {
+        setCreditCardDialogOpen(false);
+    };
+
+    const handleCreditCardSuccess = (message) => {
+        setCreditCardDialogOpen(false);
+        clearCart(); // Clear cart from state and localStorage
+        showSnackbar(message, "success");
+    };
+
+    const handleCreditCardError = (message) => {
+        showSnackbar(message, "error");
+    };
+
     return (
         <Box sx={{ maxWidth: 1000, mx: 'auto', p: 3 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
@@ -205,15 +232,28 @@ export default function Payment() {
 
                     <Divider sx={{ my: 2 }} />
 
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                        <img src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg" alt="PayPal" style={{ height: 34 }} />
-                        <Button
-                            variant="contained"
-                            onClick={handlePayWithPayPal}
-                            sx={{ bgcolor: colors.button, color: colors.backgroundSecondary, '&:hover': { bgcolor: colors.hoverOn } }}
-                        >
-                            Pay with PayPal
-                        </Button>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                            <img src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_111x69.jpg" alt="PayPal" style={{ height: 34 }} />
+                            <Button
+                                variant="contained"
+                                onClick={handlePayWithPayPal}
+                                sx={{ bgcolor: colors.button, color: colors.backgroundSecondary, '&:hover': { bgcolor: colors.hoverOn } }}
+                            >
+                                Pay with PayPal
+                            </Button>
+                        </Box>
+
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                            <CreditCard sx={{ fontSize: 40, color: colors.primary }} />
+                            <Button
+                                variant="contained"
+                                onClick={handleOpenCreditCardDialog}
+                                sx={{ bgcolor: colors.primary, color: 'white', '&:hover': { bgcolor: colors.secondary } }}
+                            >
+                                Pay with Credit Card
+                            </Button>
+                        </Box>
                     </Box>
                 </Paper>
 
@@ -221,6 +261,18 @@ export default function Payment() {
                     <CartWindow cart={cart} />
                 </Paper>
             </Box>
+
+            {/* Credit Card Dialog */}
+            <CreditCardDialog
+                open={creditCardDialogOpen}
+                onClose={handleCloseCreditCardDialog}
+                items={cart?.items || []}
+                billingDetails={{ name, email, address }}
+                total={total}
+                onSuccess={handleCreditCardSuccess}
+                onError={handleCreditCardError}
+            />
+
             <SnackbarNotification
                 snackbar={snackbar}
                 onClose={closeSnackbar}

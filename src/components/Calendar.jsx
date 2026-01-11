@@ -60,6 +60,7 @@ export default function Calendar({
   const [viewYear, setViewYear] = useState(today.getFullYear());
   const [viewMonth, setViewMonth] = useState(today.getMonth());
   const [bookedDays, setBookedDays] = useState(new Map());
+  const [loadingBookedDays, setLoadingBookedDays] = useState(false);
 
   const monthMatrix = useMemo(
     () => getMonthMatrix(viewYear, viewMonth),
@@ -87,6 +88,7 @@ export default function Calendar({
 
   useEffect(() => {
     // Fetch booked days for the current month
+    setLoadingBookedDays(true);
     const token = localStorage.getItem('token');
     fetch(`${API_BASE}/api/appointments/fully-booked-days?month=${viewMonth}&year=${viewYear}`, {
       headers: {
@@ -96,7 +98,8 @@ export default function Calendar({
       .then((res) => res.json())
       .then((data) => {
         const bookedMap = new Map();
-        data.fullyBookedDays.forEach((day) => {
+        const fullyBookedDays = data.data || []; // ✅ Correct property name
+        fullyBookedDays.forEach((day) => {
           const date = new Date(viewYear, viewMonth, day);
           const dateKey = formatLocalDate(date);
           bookedMap.set(dateKey, null); // no time for fully booked days
@@ -106,6 +109,9 @@ export default function Calendar({
       .catch((err) => {
         console.error("Error fetching booked days:", err);
         setBookedDays(new Map());
+      })
+      .finally(() => {
+        setLoadingBookedDays(false);
       });
   }, [viewMonth, viewYear]);
 
@@ -204,16 +210,16 @@ export default function Calendar({
             const localDayKey = day ? formatLocalDate(day) : null;
             const appointmentTime = localDayKey
               ? bookedDays.get(localDayKey)
-              : null;
-            const isBooked = bookedDays.has(localDayKey);
+              : null || loadingBookedDays; // disable while loading
+            const isFullyBooked = bookedDays.has(localDayKey);
             const hasAppointment = localDayKey && appointmentDays.has(localDayKey);
             const isPast = day && day < todayMidnight;
-            const disabled = !day || isPast; // booked future days are still clickable
+            const disabled = !day || isPast || loadingBookedDays || isFullyBooked; // booked future days are still clickable
 
             return (
               <Box
                 key={`${wi}-${di}`}
-                onClick={() => !disabled && !isBooked && onSelectDate(day)}
+                onClick={() => !disabled && !isFullyBooked && onSelectDate(day)}
                 sx={{
                   height: 44,
                   borderRadius: 1,
@@ -223,19 +229,21 @@ export default function Calendar({
                   cursor: disabled ? "default" : "pointer",
                   bgcolor: isSelected
                     ? colors.secondary
-                    : isBooked
+                    : hasAppointment
                       ? "#ffd6d6"
                       : isToday
                         ? colors.primary
-                        : "transparent",
+                        : loadingBookedDays && !isPast && day
+                          ? "#f0f0f0"
+                          : "transparent",
                   color: isSelected
                     ? colors.backgroundSecondary
                     : hasAppointment
-                      ? colors.primary
-                      : isBooked
-                        ? "#7a1a1a"
+                      ? "#7a1a1a"
+                      : isFullyBooked
+                        ? colors.primary
                         : colors.text,
-                  border: "2px solid",
+                  border: (disabled && !loadingBookedDays) ? 0.45 : loadingBookedDays ? 0 : 0.6,
                   borderColor: hasAppointment ? colors.primary : colors.shadow,
                   opacity: disabled ? 0.45 : 1,
                   transition: "background 0.15s",
@@ -256,7 +264,7 @@ export default function Calendar({
                   </Typography>
 
                   {/* Indicator under the day */}
-                  {day && !isBooked && !isPast && (
+                  {day && !isFullyBooked && !isPast && (
                     <Box
                       sx={{
                         width: 6,
@@ -267,7 +275,7 @@ export default function Calendar({
                       }}
                     />
                   )}
-                  {day && isBooked && appointmentTime && (
+                  {day && isFullyBooked && appointmentTime && (
                     <Typography
                       variant="caption"
                       sx={{

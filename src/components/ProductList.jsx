@@ -13,6 +13,7 @@ import {
 } from "@mui/material";
 import ProductCard from "./ProductCard";
 import { colors } from "../context/globals";
+import { useNavigate } from "react-router-dom";
 import { useLoadingSignal } from "../hooks/showLoadingSignale";
 
 import { API_BASE_URL } from "../context/globals";
@@ -21,6 +22,7 @@ export default function ProductList() {
     const [products, setProducts] = useState([]);
     const [error, setError] = useState(null);
     const { showLoading, hideLoading, LoadingComponent } = useLoadingSignal();
+    const navigate = useNavigate();
 
     const fetchProducts = async () => {
         showLoading();
@@ -45,6 +47,10 @@ export default function ProductList() {
                 setProducts([]);
             }
         } catch (err) {
+            if(err.message === "Invalid or expired token") {
+                setError("הסשן פג תוקף. אנא התחבר מחדש.");
+                navigate.to('/login');
+            }
             console.error("Error fetching products:", err);
             setError(err.message);
         } finally {

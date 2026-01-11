@@ -10,6 +10,7 @@ import {
   DialogActions,
   TextField,
 } from "@mui/material";
+import { useNavigate } from "react-router-dom";
 import { colors, fonts } from "../context/globals";
 import { useAuth } from "../context/AuthContext";
 import Calendar from "../components/Calendar";
@@ -31,6 +32,7 @@ export default function ViewAppointments() {
   const [baseAvailableTimes, setBaseAvailableTimes] = useState([]);
   const { user } = useAuth();
   const { snackbar, showSnackbar, closeSnackbar } = useSnackbar();
+  const navigate = useNavigate();
 
   const { showLoading, hideLoading, LoadingComponent } = useLoadingSignal();
 
@@ -92,10 +94,15 @@ export default function ViewAppointments() {
             Authorization: `Bearer ${token}`,
           },
         });
+        if(res.status === 401) navigate('/login');
         const json = await res.json();
         // server returns { message, count, data }
         setAppointmentTypes(json.data || []);
       } catch (err) {
+        if(err.message === "Invalid or expired token" || res.status === 401) {
+          console.log("Token invalid or expired, redirecting to login");
+          navigate('/login');
+        }
         console.error("Failed loading appointment types", err);
       }
     }

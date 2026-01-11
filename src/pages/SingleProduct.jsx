@@ -249,7 +249,10 @@ export default function SingleProduct() {
                             <Box sx={{ mb: 3 }}>
                                 <Typography variant="body2" sx={{ color: colors.text }}>
                                     <strong>Stock:</strong>{' '}
-                                    <span style={{ color: (product.inStock || 0) > 0 ? 'green' : 'red' }}>
+                                    <span
+                                        data-testid="stock-value"
+                                        style={{ color: (product.inStock || 0) > 0 ? 'green' : 'red' }}
+                                    >
                                         {(product.inStock || 0) > 0 ? `${product.inStock} available` : 'Out of stock'}
                                     </span>
                                 </Typography>

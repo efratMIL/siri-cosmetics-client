@@ -7,9 +7,9 @@ dotenv.config();
 export default defineConfig({
   testDir: './tests',
   use: {
-    baseURL:`http://localhost:${process.env.PORT || 3000}`,
+    baseURL:`http://localhost:3001`,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // video: 'retain-on-failure',
   },
 });

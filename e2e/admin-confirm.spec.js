@@ -80,6 +80,7 @@ test("admin confirm and extreme long wait for client date 18", async ({
   await expect(confirmedStatus).toBeVisible({ timeout: 20000 });
 
   console.log("התור אומת בהצלחה כ-Confirmed!");
+  await page.getByRole("button", { name: "Close", exact: true }).click();
 
   // 7. התנתקות סופית
   await page.getByRole("button", { name: "Logout" }).click();

@@ -2,25 +2,24 @@ import React, { useState, useEffect } from "react";
 import {
     Box,
     Grid,
-    Card,
-    CardContent,
-    CardActions,
-    CardMedia,
     Typography,
-    Button,
-    CircularProgress,
-    Alert
+    Alert,
+    TextField,
+    InputAdornment
 } from "@mui/material";
+import SearchIcon from '@mui/icons-material/Search';
 import ProductCard from "./ProductCard";
-import { colors } from "../context/globals";
-import { useNavigate } from "react-router-dom";
 import { useLoadingSignal } from "../hooks/showLoadingSignale";
-
 import { API_BASE_URL } from "../context/globals";
+import { useNavigate } from "react-router-dom";
 
 export default function ProductList() {
     const [products, setProducts] = useState([]);
     const [error, setError] = useState(null);
+    
+    // מצב לחיפוש מאוחד
+    const [searchQuery, setSearchQuery] = useState("");
+    
     const { showLoading, hideLoading, LoadingComponent } = useLoadingSignal();
     const navigate = useNavigate();
 
@@ -38,7 +37,6 @@ export default function ProductList() {
             if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
             const data = await res.json();
 
-            // נוודא שאנחנו משתמשים במערך products מהשרת
             if (Array.isArray(data)) {
                 setProducts(data);
             } else if (Array.isArray(data.data)) {
@@ -49,7 +47,7 @@ export default function ProductList() {
         } catch (err) {
             if(err.message === "Invalid or expired token") {
                 setError("הסשן פג תוקף. אנא התחבר מחדש.");
-                navigate.to('/login');
+                navigate('/login');
             }
             console.error("Error fetching products:", err);
             setError(err.message);
@@ -62,8 +60,54 @@ export default function ProductList() {
         fetchProducts();
     }, []);
 
+    // לוגיקת סינון: מחפש בשם או בקטגוריה
+    const filteredProducts = products.filter((product) => {
+        const query = searchQuery.toLowerCase();
+        return (
+            product.name?.toLowerCase().includes(query) || 
+            product.category?.toLowerCase().includes(query)
+        );
+    });
+
     return (
         <Box maxWidth="lg" sx={{ mx: "auto", p: 4 }}>
+            
+            {/* שורת כותרת וחיפוש מעוצב */}
+            <Box sx={{ 
+                mb: 4, 
+                display: 'flex', 
+                justifyContent: 'space-between', 
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 2 
+            }}>
+                <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
+                    המוצרים שלנו
+                </Typography>
+
+                <TextField
+                    variant="outlined"
+                    size="small"
+                    placeholder="חיפוש שם או קטגוריה..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    sx={{ 
+                        width: '100%', 
+                        maxWidth: '280px', 
+                        backgroundColor: '#fff',
+                        '& .MuiOutlinedInput-root': {
+                            borderRadius: '50px', // עיצוב מעוגל וקומפקטי
+                        }
+                    }}
+                    InputProps={{
+                        startAdornment: (
+                            <InputAdornment position="start">
+                                <SearchIcon fontSize="small" color="action" />
+                            </InputAdornment>
+                        ),
+                    }}
+                />
+            </Box>
 
             {error && (
                 <Alert severity="error" sx={{ mb: 3 }}>
@@ -72,20 +116,29 @@ export default function ProductList() {
             )}
 
             <Grid container spacing={3}>
-                {products.map((product) => {
-                    // נבנה את הכתובת המלאה של התמונה
-                    const imageSrc = product.imageUrl
-                        ? `${API_BASE_URL}/${product.imageUrl}`
-                        : "https://via.placeholder.com/300x300?text=Product";
-                    return (
-                        <ProductCard 
-                            key={product._id} 
-                            product={product} 
-                            imageSrc={imageSrc}
-                            onProductUpdated={fetchProducts}
-                        />
-                    );
-                })}
+                {filteredProducts.length > 0 ? (
+                    filteredProducts.map((product) => {
+                        const imageSrc = product.imageUrl
+                            ? `${API_BASE_URL}/${product.imageUrl}`
+                            : "https://via.placeholder.com/300x300?text=Product";
+                        return (
+                            <ProductCard 
+                                key={product._id} 
+                                product={product} 
+                                imageSrc={imageSrc}
+                                onProductUpdated={fetchProducts}
+                            />
+                        );
+                    })
+                ) : (
+                    <Grid item xs={12}>
+                        <Box sx={{ textAlign: 'center', py: 10 }}>
+                            <Typography variant="h6" color="textSecondary">
+                                לא נמצאו מוצרים התואמים לחיפוש "{searchQuery}"
+                            </Typography>
+                        </Box>
+                    </Grid>
+                )}
             </Grid>
             <LoadingComponent />
         </Box>
